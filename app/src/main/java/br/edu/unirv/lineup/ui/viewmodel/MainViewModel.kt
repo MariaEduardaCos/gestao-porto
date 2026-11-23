@@ -2,19 +2,27 @@ package br.edu.unirv.lineup.ui.viewmodel
 
 import android.app.Application
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import br.edu.unirv.lineup.data.local.TideCsvParser
+import br.edu.unirv.lineup.data.model.PortCargoCatalogItem
 import br.edu.unirv.lineup.data.model.Berth
 import br.edu.unirv.lineup.data.model.CargoCategory
 import br.edu.unirv.lineup.data.model.LineupKpiMetrics
 import br.edu.unirv.lineup.data.model.RegisteredVessel
 import br.edu.unirv.lineup.data.model.ShipSchedule
+import br.edu.unirv.lineup.data.model.LocomotiveRecord
+import br.edu.unirv.lineup.data.model.RailAxisYard
+import br.edu.unirv.lineup.data.model.RailTerminalBranch
 import br.edu.unirv.lineup.data.model.TideTable
+import br.edu.unirv.lineup.data.model.TrainArrivalRecord
+import br.edu.unirv.lineup.data.model.WagonAllocation
+import br.edu.unirv.lineup.data.model.WagonRecord
+import br.edu.unirv.lineup.data.repository.RailRepository
 import br.edu.unirv.lineup.data.remote.BackendApiClient
 import br.edu.unirv.lineup.data.remote.BackendConfig
 import br.edu.unirv.lineup.data.repository.PortRepository
@@ -30,6 +38,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val config = BackendConfig(application)
     private val apiClient = BackendApiClient(config)
     val repository = PortRepository(application, config, apiClient)
+    val railRepository = RailRepository(application, config, apiClient)
 
     // Estado Geral da UI
     var currentScreen by mutableStateOf<Screen>(Screen.Lineup)
@@ -45,7 +54,53 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var isSavingSchedule = false
     var tideTables = mutableStateListOf<TideTable>()
     var activeTideTable by mutableStateOf<TideTable?>(null)
-    var vessels = mutableStateListOf<RegisteredVessel>()
+    var vessels by mutableStateOf<List<RegisteredVessel>>(emptyList())
+        private set
+    var cargos by mutableStateOf<List<PortCargoCatalogItem>>(emptyList())
+        private set
+
+    // Estado do Módulo Ferrovia (RF010 a RF016)
+    var railBranches by mutableStateOf<List<RailTerminalBranch>>(emptyList())
+        private set
+    var railAxesYards by mutableStateOf<List<RailAxisYard>>(emptyList())
+        private set
+    var locomotives by mutableStateOf<List<LocomotiveRecord>>(emptyList())
+        private set
+    var wagons by mutableStateOf<List<WagonRecord>>(emptyList())
+        private set
+    var wagonAllocations by mutableStateOf<List<WagonAllocation>>(emptyList())
+        private set
+    var railArrivals by mutableStateOf<List<TrainArrivalRecord>>(emptyList())
+        private set
+    var selectedPeraDate by mutableStateOf("04/11/2026")
+    var selectedPeraHour by mutableIntStateOf(9)
+        private set
+    /** Trens ativos na Pera para a data/hora selecionadas (RN011), vindos de GET /api/rail/pera/state ou filtro local. */
+    var peraActiveTrains by mutableStateOf<List<TrainArrivalRecord>>(emptyList())
+        private set
+    private var peraStateJob: kotlinx.coroutines.Job? = null
+
+    fun selectPeraHour(hour: Int) {
+        val h = hour.coerceIn(0, 23)
+        if (h == selectedPeraHour && peraActiveTrains.isNotEmpty()) return
+        selectedPeraHour = h
+        refreshPeraState()
+    }
+
+    fun refreshPeraState() {
+        peraStateJob?.cancel()
+        val date = selectedPeraDate
+        val hour = selectedPeraHour
+        peraStateJob = viewModelScope.launch {
+            val state = railRepository.getPeraState(date, hour)
+            if (date == selectedPeraDate && hour == selectedPeraHour) {
+                peraActiveTrains = state.activeTrains
+                if (state.branches.isNotEmpty()) railBranches = state.branches
+            }
+        }
+    }
+    var showWagonsModal by mutableStateOf(false)
+    var selectedLocomotiveForWagons by mutableStateOf<String?>(null)
 
     // Filtros e Paginação (RF003)
     var selectedCategories = mutableStateListOf<CargoCategory>()
@@ -58,6 +113,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun loadAllData() {
+        if (isLoading || isSavingSchedule) return
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
@@ -67,18 +123,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isMockMode = config.isMockMode
 
                 // Carrega tábuas de marés
-                val tides = repository.getTideTables()
-                tideTables.clear()
-                tideTables.addAll(tides)
-                activeTideTable = tides.firstOrNull { it.activeMonth } ?: tides.firstOrNull()
-
-                // Carrega catálogo de navios
-                val vList = repository.getVessels()
-                vessels.clear()
-                vessels.addAll(vList)
+                refreshTides()
+                vessels = repository.getVessels()
+                cargos = repository.getCargos()
 
                 // Carrega berços e suas programações
                 refreshBerths()
+                refreshRailData()
             } catch (e: Exception) {
                 errorMessage = "Erro ao carregar dados: ${e.localizedMessage}"
             } finally {
@@ -184,12 +235,96 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (currentPage > 1) currentPage--
     }
 
-    fun switchTideTable(tideId: Long) {
+    private suspend fun refreshTides() {
+        val levels = repository.getTideTables()
+        tideTables.clear()
+        tideTables.addAll(levels)
+        activeTideTable = levels.firstOrNull { it.activeMonth } ?: levels.firstOrNull()
+    }
+
+    fun switchTideTable(tideId: Long) = changePortData("Tábua de marés alterada.") {
+        repository.setActiveTide(tideId)
+        refreshTides()
+        refreshBerths()
+                refreshRailData()
+    }
+
+    fun saveTide(label: String, fileName: String, csv: String, existing: TideTable?, onSaved: () -> Unit) =
+        changePortData("Tábua de marés salva.", onSaved) {
+            val key = existing?.monthKey ?: "$label (30 Dias)"
+            require(existing != null || tideTables.none { it.monthKey.equals(key, true) }) { "Esse mês já está cadastrado." }
+            val readings = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { TideCsvParser.parse(csv) }
+            val table = TideTable(existing?.id ?: 0, key, label, fileName,
+                existing?.activeMonth ?: tideTables.isEmpty()).withMeasurements(readings)
+            repository.saveTide(table, csv)
+            refreshTides()
+            refreshBerths()
+                refreshRailData()
+        }
+
+    fun deleteTide(id: Long, done: () -> Unit) = changePortData("Tábua de marés excluída.", done) {
+        repository.deleteTide(id)
+        refreshTides()
+    }
+
+    fun saveBerth(berth: Berth, editing: Boolean, done: () -> Unit) = changePortData("Berço salvo.", done) {
+        require(editing || allBerths.none { it.id.equals(berth.id, true) }) { "Código de berço já cadastrado." }
+        val order = if (editing) berth.displayOrder else (allBerths.maxOfOrNull { it.displayOrder } ?: 0) + 1
+        repository.addOrUpdateBerth(berth.copy(displayOrder = order), editing)
+        refreshBerths()
+                refreshRailData()
+    }
+
+    fun deleteBerth(id: String, done: () -> Unit) = changePortData("Berço excluído.", done) {
+        require(allBerths.first { it.id == id }.schedules.isEmpty()) { "Remova ou reprograme as atracações desse berço primeiro." }
+        repository.deleteBerth(id)
+        refreshBerths()
+                refreshRailData()
+    }
+
+    fun saveVessel(vessel: RegisteredVessel, editing: Boolean, done: () -> Unit) =
+        changePortData("Navio salvo.", done) {
+            require(Regex("IMO-[0-9]{7}").matches(vessel.imoCode)) { "Informe o código no formato IMO-xxxxxxx." }
+            require(editing || vessels.none { it.imoCode.equals(vessel.imoCode, true) }) { "IMO já cadastrado." }
+            repository.saveVessel(vessel, editing)
+            vessels = repository.getVessels()
+            refreshBerths()
+                refreshRailData()
+        }
+
+    fun deleteVessel(imo: String, done: () -> Unit) = changePortData("Navio excluído.", done) {
+        repository.deleteVessel(imo)
+        vessels = repository.getVessels()
+    }
+
+    fun saveCargo(cargo: PortCargoCatalogItem, editing: Boolean, done: () -> Unit) =
+        changePortData("Carga salva.", done) {
+            require(Regex("CRG-[0-9]{2}").matches(cargo.code)) { "Informe o código no formato CRG-xx." }
+            require(editing || cargos.none { it.code.equals(cargo.code, true) }) { "Código de carga já cadastrado." }
+            repository.saveCargo(cargo, editing)
+            cargos = repository.getCargos()
+        }
+
+    fun deleteCargo(code: String, done: () -> Unit) = changePortData("Carga excluída.", done) {
+        repository.deleteCargo(code)
+        cargos = repository.getCargos()
+    }
+
+    private fun changePortData(message: String, done: () -> Unit = {}, operation: suspend () -> Unit) {
+        if (isLoading || isSavingSchedule) return
         viewModelScope.launch {
-            repository.setActiveTide(tideId)
-            tideTables.forEach { it.activeMonth = (it.id == tideId) }
-            activeTideTable = tideTables.firstOrNull { it.id == tideId }
-            successMessage = "Tábua de marés alterada para ${activeTideTable?.monthLabel}"
+            isLoading = true
+            errorMessage = null
+            try {
+                operation()
+                successMessage = message
+                done()
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                errorMessage = e.localizedMessage ?: "Falha ao atualizar os dados."
+            } finally {
+                isLoading = false
+            }
         }
     }
 
@@ -200,7 +335,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         endDay: Double,
         ignoreScheduleId: Long? = null
     ): String? {
-        if (startDay < 1.0 || endDay > 30.0 || endDay <= startDay) {
+        if (!startDay.isFinite() || !endDay.isFinite() || startDay < 1.0 || endDay > 30.0 || endDay <= startDay) {
             return "Janela inválida: A atracação deve estar entre os dias 1 e 30, e o fim (dia %.1f) deve ser maior que o início (dia %.1f).".format(endDay, startDay)
         }
 
@@ -246,6 +381,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val lastOrder = allBerths.maxOfOrNull { it.displayOrder } ?: 0
                 repository.addOrUpdateBerth(berth.copy(displayOrder = lastOrder + 1))
                 refreshBerths()
+                refreshRailData()
                 selectedCategories.clear()
                 searchQuery = berth.id
                 currentPage = 1
@@ -261,6 +397,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addOrUpdateShip(berthId: String, schedule: ShipSchedule, onSuccess: () -> Unit) {
         if (isLoading || isSavingSchedule) return
+        if (protectCompletedSchedule(schedule.id)) return
         val validationError = validateMooring(berthId, schedule.startDay, schedule.endDay, if (schedule.id > 0) schedule.id else null)
         if (validationError != null) {
             errorMessage = validationError
@@ -272,6 +409,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.addOrUpdateShip(berthId, schedule)
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Navio '${schedule.shipName}' salvo com sucesso!"
                 onSuccess()
             } catch (e: Exception) {
@@ -288,7 +426,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         newEnd: Double,
         targetBerthId: String? = null
     ): Boolean {
-        if (isLoading || isSavingSchedule) return false
+        if (isLoading || isSavingSchedule || protectCompletedSchedule(scheduleId)) return false
         // Encontra o berço atual
         val currentBerth = allBerths.firstOrNull { b -> b.schedules.any { it.id == scheduleId } }
             ?: return false
@@ -306,6 +444,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.moveOrResizeShip(scheduleId, newStart, newEnd, targetBerthId)
                 // Recarrega berths
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Janela atualizada: Dias %.1f a %.1f".format(newStart, newEnd)
             } catch (e: Exception) {
                 errorMessage = "Erro ao mover navio: ${e.localizedMessage}"
@@ -317,12 +456,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun deleteShip(scheduleId: Long, onSuccess: () -> Unit) {
-        if (isLoading || isSavingSchedule) return
+        if (isLoading || isSavingSchedule || protectCompletedSchedule(scheduleId)) return
         viewModelScope.launch {
             isLoading = true
             try {
                 repository.deleteShip(scheduleId)
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Atracação excluída com sucesso!"
                 onSuccess()
             } catch (e: Exception) {
@@ -331,6 +471,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isLoading = false
             }
         }
+    }
+
+    private fun protectCompletedSchedule(scheduleId: Long): Boolean {
+        val completed = allBerths.any { berth -> berth.schedules.any { it.id == scheduleId && it.isCompleted } }
+        if (completed) errorMessage = "Atracações concluídas são preservadas no histórico."
+        return completed
     }
 
     // Configurações do Servidor REST (RF002)
@@ -342,10 +488,106 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleMockMode(isMock: Boolean) {
+        if (isLoading || isSavingSchedule) return
         config.isMockMode = isMock
         this.isMockMode = isMock
         loadAllData()
     }
+
+
+    // ================= MÉTODOS MÓDULO FERROVIA (RF010 a RF016) =================
+    private suspend fun refreshRailData() {
+        railBranches = railRepository.getBranches()
+        railAxesYards = railRepository.getAxesYards()
+        locomotives = railRepository.getLocomotives()
+        wagons = railRepository.getWagons()
+        wagonAllocations = railRepository.getAllocations()
+        railArrivals = railRepository.getArrivals()
+        refreshPeraState()
+    }
+
+    fun openWagonsModal(locomotiveCode: String? = null) {
+        selectedLocomotiveForWagons = locomotiveCode ?: locomotives.firstOrNull()?.locomotiveCode
+        showWagonsModal = true
+    }
+
+    fun closeWagonsModal() {
+        showWagonsModal = false
+    }
+
+    fun toggleRailBranchAmv(code: String, active: Boolean) = changePortData(
+        if (active) "Chave AMV do ramal $code ativada." else "Chave AMV do ramal $code desativada."
+    ) {
+        railRepository.toggleBranchAmv(code, active)
+        railBranches = railRepository.getBranches()
+    }
+
+    fun saveLocomotive(loco: LocomotiveRecord, editing: Boolean, done: () -> Unit) =
+        changePortData("Locomotiva ${loco.locomotiveCode} salva.", done) {
+            railRepository.saveLocomotive(loco, editing)
+            refreshRailData()
+        }
+
+    fun deleteLocomotive(code: String, done: () -> Unit) =
+        changePortData("Locomotiva $code excluída.", done) {
+            railRepository.deleteLocomotive(code)
+            refreshRailData()
+        }
+
+    fun saveWagon(wagon: WagonRecord, editing: Boolean = false, done: () -> Unit = {}) =
+        changePortData("Vagão ${wagon.wagonCode} salvo.", done) {
+            railRepository.saveWagon(wagon, editing)
+            refreshRailData()
+        }
+
+    fun deleteWagon(wagonCode: String, done: () -> Unit = {}) =
+        changePortData("Vagão $wagonCode removido.", done) {
+            railRepository.deleteWagon(wagonCode)
+            refreshRailData()
+        }
+
+    /** RN012: o vagão precisa existir, pertencer à locomotiva e ocupar uma posição livre na composição. */
+    fun validateAllocation(allocation: WagonAllocation): String? {
+        val wagon = wagons.firstOrNull { it.wagonCode.equals(allocation.wagonCode, ignoreCase = true) }
+            ?: return "RN012: vagão ${allocation.wagonCode} não está cadastrado."
+        if (wagon.locomotiveCode != allocation.locomotiveCode) {
+            return "RN012: vagão ${wagon.wagonCode} pertence à locomotiva ${wagon.locomotiveCode}."
+        }
+        val others = wagonAllocations.filter { it.id != allocation.id && it.locomotiveCode == allocation.locomotiveCode }
+        if (others.any { it.position == allocation.position }) {
+            return "RN012: a Posição #%03d já está ocupada nesta composição.".format(allocation.position)
+        }
+        if (others.any { it.wagonCode.equals(allocation.wagonCode, ignoreCase = true) }) {
+            return "RN012: vagão ${allocation.wagonCode} já está alocado nesta composição."
+        }
+        return null
+    }
+
+    fun saveAllocation(allocation: WagonAllocation, editing: Boolean, done: () -> Unit) {
+        validateAllocation(allocation)?.let { errorMessage = it; return }
+        changePortData("Alocação #${"%03d".format(allocation.position)} salva.", done) {
+            railRepository.saveAllocation(allocation, editing)
+            wagonAllocations = railRepository.getAllocations()
+        }
+    }
+
+    fun deleteAllocation(id: Long, done: () -> Unit) =
+        changePortData("Alocação removida.", done) {
+            railRepository.deleteAllocation(id)
+            wagonAllocations = railRepository.getAllocations()
+        }
+
+    fun saveRailArrival(arrival: TrainArrivalRecord, editing: Boolean, done: () -> Unit) =
+        changePortData("Janela ferroviária ${arrival.prefix} salva.", done) {
+            railRepository.saveArrival(arrival, editing)
+            railArrivals = railRepository.getArrivals()
+        }
+
+    fun deleteRailArrival(id: Long, done: () -> Unit) =
+        changePortData("Chegada ferroviária removida.", done) {
+            railRepository.deleteArrival(id)
+            railArrivals = railRepository.getArrivals()
+        }
 
     fun clearMessages() {
         errorMessage = null

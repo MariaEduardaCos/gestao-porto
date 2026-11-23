@@ -1,4 +1,4 @@
-package br.edu.unirv.lineup.ui.screens.lineup
+package br.edu.unirv.lineup.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -49,12 +48,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.edu.unirv.lineup.data.model.Berth
+import br.edu.unirv.lineup.data.model.CargoDirection
 import br.edu.unirv.lineup.data.model.RegisteredVessel
 import br.edu.unirv.lineup.data.model.ShipSchedule
 import br.edu.unirv.lineup.ui.theme.DangerZoneRed
-import br.edu.unirv.lineup.ui.theme.HighTideGreen
-import br.edu.unirv.lineup.ui.theme.OperatingRed
-import br.edu.unirv.lineup.ui.theme.ScheduledOrange
+import br.edu.unirv.lineup.data.model.PortCargoCatalogItem
 import kotlin.math.roundToInt
 
 @Composable
@@ -63,10 +61,13 @@ fun ShipMooringDialog(
     initialSchedule: ShipSchedule?,
     allBerths: List<Berth>,
     registeredVessels: List<RegisteredVessel>,
+    cargos: List<PortCargoCatalogItem>,
     onDismiss: () -> Unit,
     onSave: (berthId: String, schedule: ShipSchedule) -> Unit,
     onDelete: ((scheduleId: Long) -> Unit)? = null,
-    validationWarning: ((berthId: String, startDay: Double, endDay: Double, ignoreId: Long?) -> String?)? = null
+    validationWarning: ((berthId: String, startDay: Double, endDay: Double, ignoreId: Long?) -> String?)? = null,
+    saveError: String? = null,
+    busy: Boolean = false
 ) {
     var selectedBerthId by remember { mutableStateOf(initialBerthId) }
     var shipName by remember { mutableStateOf(initialSchedule?.shipName ?: "") }
@@ -74,7 +75,9 @@ fun ShipMooringDialog(
     var loadingProduct by remember { mutableStateOf(initialSchedule?.loadingProduct ?: "Soja em Grãos") }
     var tonnageText by remember { mutableStateOf((initialSchedule?.tonnage ?: 55000).toString()) }
     var startDay by remember { mutableDoubleStateOf(initialSchedule?.startDay ?: 2.0) }
-    var endDay by remember { mutableDoubleStateOf(initialSchedule?.endDay ?: 6.0) }
+    var cargoCode by remember { mutableStateOf(initialSchedule?.cargoCode) }
+    var manualEnd by remember { mutableStateOf(initialSchedule?.endDay?.toString()) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf(initialSchedule?.status ?: "Programado") }
 
     var berthDropdownExpanded by remember { mutableStateOf(false) }
@@ -84,16 +87,26 @@ fun ShipMooringDialog(
     val isEditing = initialSchedule != null && initialSchedule.id > 0
     val selectedBerth = allBerths.firstOrNull { it.id == selectedBerthId } ?: allBerths.firstOrNull()
 
+    val ratedCargos = cargos.filter { it.rateTonsPerDay != null }
+    val cargo = ratedCargos.firstOrNull { it.code == cargoCode }
+        ?: ratedCargos.firstOrNull { it.name.equals(loadingProduct, true) }
+        ?: ratedCargos.firstOrNull { it.name.equals(unloadingProduct, true) }
+    val duration = tonnage?.let { cargo?.durationDays(it) }
+    val intervalEnd = manualEnd
+    val endDay = if (intervalEnd == null) duration?.let { startDay + it }
+        else intervalEnd.replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
+    val isCompleted = initialSchedule?.isCompleted == true
+
     // Validação reativa em tempo real (RN001 / RN002)
-    val liveWarning = validationWarning?.invoke(
+    val liveWarning = endDay?.let { validationWarning?.invoke(
         selectedBerthId,
         startDay,
         endDay,
-        if (isEditing) initialSchedule?.id else null
-    )
+        initialSchedule?.id
+    ) }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!busy) onDismiss() },
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -175,7 +188,10 @@ fun ShipMooringDialog(
                         expanded = vesselDropdownExpanded,
                         onDismissRequest = { vesselDropdownExpanded = false }
                     ) {
-                        registeredVessels.take(30).forEach { v ->
+                        val matches = registeredVessels.filter {
+                            matchesPortSearch(shipName, it.shipName, it.imoCode, it.vesselClass)
+                        }
+                        (matches.ifEmpty { registeredVessels }).take(30).forEach { v ->
                             DropdownMenuItem(
                                 text = {
                                     Column {
@@ -186,6 +202,8 @@ fun ShipMooringDialog(
                                 onClick = {
                                     shipName = v.shipName
                                     tonnageText = v.defaultTonnage.toString()
+                                    cargoCode = null
+                                    manualEnd = null
                                     if (v.defaultUnloadProduct.isNotBlank()) unloadingProduct = v.defaultUnloadProduct
                                     if (v.defaultLoadProduct.isNotBlank()) loadingProduct = v.defaultLoadProduct
                                     vesselDropdownExpanded = false
@@ -218,7 +236,10 @@ fun ShipMooringDialog(
 
                 OutlinedTextField(
                     value = tonnageText,
-                    onValueChange = { tonnageText = it.filter { char -> char.isDigit() } },
+                    onValueChange = {
+                        tonnageText = it.filter { char -> char.isDigit() }
+                        if (cargo != null) manualEnd = null
+                    },
                     isError = tonnage == null,
                     supportingText = { if (tonnage == null) Text("Informe uma tonelagem positiva válida.") },
                     label = { Text("Volume (Toneladas)", fontSize = 11.sp) },
@@ -240,7 +261,8 @@ fun ShipMooringDialog(
                         ) {
                             Text("Janela de Atracação (Mês):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                             Text(
-                                text = "Dias %.1f a %.1f (%.1f dias)".format(startDay, endDay, endDay - startDay),
+                                text = if (endDay == null) "Selecione a prancha para calcular o término."
+                                    else "Dias %.1f a %.1f (%.1f dias)".format(startDay, endDay, endDay - startDay),
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontSize = 12.sp
@@ -252,76 +274,45 @@ fun ShipMooringDialog(
                             value = startDay.toFloat(),
                             onValueChange = { newStart ->
                                 startDay = (newStart * 2).roundToInt() / 2.0 // Passos de meio dia
-                                if (endDay <= startDay) endDay = (startDay + 1.0).coerceAtMost(30.0)
                             },
                             valueRange = 1.0f..29.0f,
                             steps = 55
                         )
 
-                        Text("Dia de Término (Desatracação): %.1f".format(endDay), fontSize = 11.sp)
-                        Slider(
-                            value = endDay.toFloat(),
-                            onValueChange = { newEnd ->
-                                val candidate = (newEnd * 2).roundToInt() / 2.0
-                                if (candidate > startDay) endDay = candidate.coerceAtMost(30.0)
-                            },
-                            valueRange = 2.0f..30.0f,
-                            steps = 55
-                        )
-                    }
-                }
-
-                // Status Operacional (RN005)
-                Text("Status da Atracação (Cor Normatizada):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        Triple("Operando", OperatingRed, "#e74c3c"),
-                        Triple("Programado", ScheduledOrange, "#e67e22"),
-                        Triple("Confirmado", HighTideGreen, "#2ecc71")
-                    ).forEach { (label, color, hex) ->
-                        val isSelected = status.equals(label, ignoreCase = true)
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isSelected) color.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .weight(1f)
-                                .border(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) color else Color.Transparent,
-                                    shape = RoundedCornerShape(6.dp)
-                                )
-                                .clickable { status = label }
-                                .padding(vertical = 8.dp),
-                            tonalElevation = if (isSelected) 2.dp else 0.dp
-                        ) {
-                            Row(
+                        PortSelect("Prancha", cargo, ratedCargos,
+                            { it?.let { item -> "${item.name} · ${item.rateLabel}" } ?: "Selecione" }) {
+                            cargoCode = it?.code
+                            manualEnd = null
+                            if (initialSchedule == null && it != null) {
+                                if (it.direction == CargoDirection.UNLOAD) unloadingProduct = it.name
+                                else loadingProduct = it.name
+                            }
+                        }
+                        if (isEditing) {
+                            OutlinedTextField(
+                                value = manualEnd ?: endDay?.toString().orEmpty(),
+                                onValueChange = { manualEnd = it },
+                                label = { Text("Dia final") },
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(8.dp)
-                                        .background(color, CircleShape)
-                                        .padding(end = 4.dp)
-                                )
-                                Text(
-                                    text = label,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                    color = if (isSelected) color else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(start = 4.dp)
-                                )
+                                singleLine = true,
+                                enabled = !isCompleted
+                            )
+                            TextButton(onClick = { manualEnd = null }, enabled = cargo != null && !isCompleted) {
+                                Text("Recalcular pela prancha")
                             }
                         }
                     }
                 }
 
+                // Status Operacional (RN005)
+                Text("Status da Atracação (Cor Normatizada):", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                PortSelect("Status", status, listOf("Operando", "Prioridade", "Programado", "Confirmado", "Concluído"),
+                    { it }) { status = it }
+
                 // Aviso de Validação (RN001 Anti-colisão / RN002 Maré Baixa)
-                if (liveWarning != null) {
+                val warning = if (isCompleted) "Atracação concluída · somente consulta." else liveWarning ?: saveError
+                if (warning != null) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
                         color = DangerZoneRed.copy(alpha = 0.15f),
@@ -335,7 +326,7 @@ fun ShipMooringDialog(
                         ) {
                             Icon(Icons.Default.Warning, contentDescription = null, tint = DangerZoneRed, modifier = Modifier.size(16.dp))
                             Text(
-                                text = liveWarning,
+                                text = warning,
                                 color = DangerZoneRed,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -356,32 +347,40 @@ fun ShipMooringDialog(
                         loadingProduct = loadingProduct.trim(),
                         tonnage = ton,
                         startDay = startDay,
-                        endDay = endDay,
+                        endDay = endDay ?: return@Button,
                         stripeColorHex = ShipSchedule.colorForStatus(status),
-                        status = status
+                        status = status,
+                        cargoCode = cargo?.code
                     )
                     onSave(selectedBerthId, schedule)
                 },
-                enabled = shipName.isNotBlank() && tonnage != null && endDay > startDay && liveWarning == null
+                enabled = !busy && !isCompleted && shipName.isNotBlank() && tonnage != null && endDay != null && liveWarning == null
             ) {
                 Text(if (isEditing) "Salvar Alterações" else "Confirmar Atracação")
             }
         },
         dismissButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (isEditing && onDelete != null) {
+                if (isEditing && !isCompleted && onDelete != null) {
                     TextButton(
-                        onClick = { onDelete(initialSchedule.id) },
+                        onClick = { confirmDelete = true },
+                        enabled = !busy,
                         colors = ButtonDefaults.textButtonColors(contentColor = DangerZoneRed)
                     ) {
                         Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
                         Text("Excluir", modifier = Modifier.padding(start = 4.dp))
                     }
                 }
-                OutlinedButton(onClick = onDismiss) {
+                OutlinedButton(onClick = onDismiss, enabled = !busy) {
                     Text("Cancelar")
                 }
             }
         }
     )
+    if (confirmDelete && initialSchedule != null && onDelete != null) {
+        ConfirmDeleteDialog(initialSchedule.shipName, busy, { confirmDelete = false }) {
+            confirmDelete = false
+            onDelete(initialSchedule.id)
+        }
+    }
 }

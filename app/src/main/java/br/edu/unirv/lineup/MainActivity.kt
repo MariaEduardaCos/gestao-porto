@@ -39,7 +39,8 @@ import androidx.compose.ui.unit.sp
 import br.edu.unirv.lineup.ui.navigation.AppDrawer
 import br.edu.unirv.lineup.ui.navigation.Screen
 import br.edu.unirv.lineup.ui.screens.PlaceholderScreen
-import br.edu.unirv.lineup.ui.screens.lineup.LineupScreen
+import br.edu.unirv.lineup.ui.screens.port.*
+import br.edu.unirv.lineup.ui.screens.rail.*
 import br.edu.unirv.lineup.ui.screens.settings.SettingsScreen
 import br.edu.unirv.lineup.ui.theme.HighTideGreen
 import br.edu.unirv.lineup.ui.theme.LineupTheme
@@ -67,7 +68,11 @@ class MainActivity : ComponentActivity() {
                         AppDrawer(
                             currentScreen = viewModel.currentScreen,
                             onSelectScreen = { screen ->
-                                viewModel.currentScreen = screen
+                                if (screen is Screen.RailWagons) {
+                                    viewModel.openWagonsModal()
+                                } else {
+                                    viewModel.currentScreen = screen
+                                }
                                 coroutineScope.launch { drawerState.close() }
                             },
                             viewModel = viewModel
@@ -131,9 +136,31 @@ class MainActivity : ComponentActivity() {
                             when (viewModel.currentScreen) {
                                 is Screen.Lineup -> LineupScreen(viewModel = viewModel)
                                 is Screen.Settings -> SettingsScreen(viewModel = viewModel)
+                                Screen.PortBerths -> PortBerthsScreen(viewModel)
+                                Screen.PortCargos -> PortCargosScreen(viewModel)
+                                Screen.PortVessels -> PortShipsScreen(viewModel)
+                                Screen.PortTides -> PortTidesScreen(viewModel)
+                                Screen.PortArrivals -> PortArrivalsScreen(viewModel)
+                                Screen.RailPera -> RailPeraScreen(viewModel)
+                                Screen.RailBranches -> RailBranchesScreen(viewModel)
+                                Screen.RailAxes -> RailAxesScreen(viewModel)
+                                Screen.RailLocomotives -> RailLocomotivesScreen(viewModel)
+                                Screen.RailWagons -> {
+                                    RailLocomotivesScreen(viewModel)
+                                }
+                                Screen.RailAllocations -> RailAllocationScreen(viewModel)
+                                Screen.RailArrivals -> RailArrivalsScreen(viewModel)
                                 else -> PlaceholderScreen(
                                     screen = viewModel.currentScreen,
                                     onBackToLineup = { viewModel.currentScreen = Screen.Lineup }
+                                )
+                            }
+
+                            if (viewModel.showWagonsModal) {
+                                WagonsManagementModal(
+                                    vm = viewModel,
+                                    initialLocomotiveCode = viewModel.selectedLocomotiveForWagons,
+                                    onDismiss = { viewModel.closeWagonsModal() }
                                 )
                             }
                         }
@@ -157,7 +184,7 @@ private fun TopBarStatusBadge(
     }
     val label = when {
         isOnline -> "Online"
-        isMock -> "Mocado"
+        isMock -> "Modo Local / Offline"
         else -> "Offline"
     }
 

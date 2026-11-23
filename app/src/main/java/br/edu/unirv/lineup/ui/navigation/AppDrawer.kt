@@ -174,7 +174,7 @@ fun AppDrawer(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(
-                    onClick = { onSelectScreen(Screen.RailWagons) },
+                    onClick = { viewModel.openWagonsModal() },
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(
@@ -182,7 +182,7 @@ fun AppDrawer(
                         contentDescription = null,
                         modifier = Modifier.size(16.dp)
                     )
-                    Text("Vagões", fontSize = 11.sp, modifier = Modifier.padding(start = 4.dp))
+                    Text("Modal Vagões", fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(start = 4.dp))
                 }
 
                 OutlinedButton(
@@ -219,7 +219,7 @@ private fun StatusPill(
     }
     val pillText = when {
         isOnline -> "API Online (LineupBackend)"
-        isMock -> "Modo Local (Dados Mocados)"
+        isMock -> "Modo Local / Offline"
         else -> "Modo Local / Offline"
     }
 
@@ -298,6 +298,7 @@ private fun iconForScreen(screen: Screen): ImageVector {
         is Screen.RailLocomotives -> Icons.Default.Build
         is Screen.RailWagons -> Icons.Default.ShoppingCart
         is Screen.RailAllocations -> Icons.Default.CheckCircle
+        is Screen.RailArrivals -> Icons.Default.DateRange
         is Screen.HighwayGantt -> Icons.Default.DateRange
         is Screen.HighwaySectors -> Icons.Default.Place
         is Screen.HighwayTrucks -> Icons.Default.ShoppingCart
