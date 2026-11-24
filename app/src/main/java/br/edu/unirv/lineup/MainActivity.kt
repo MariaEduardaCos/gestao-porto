@@ -39,6 +39,12 @@ import androidx.compose.ui.unit.sp
 import br.edu.unirv.lineup.ui.navigation.AppDrawer
 import br.edu.unirv.lineup.ui.navigation.Screen
 import br.edu.unirv.lineup.ui.screens.PlaceholderScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayAppointmentsScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayCargosScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayDocksScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayGanttScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwaySectorsScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayTrucksScreen
 import br.edu.unirv.lineup.ui.screens.port.*
 import br.edu.unirv.lineup.ui.screens.rail.*
 import br.edu.unirv.lineup.ui.screens.settings.SettingsScreen
@@ -150,6 +156,12 @@ class MainActivity : ComponentActivity() {
                                 }
                                 Screen.RailAllocations -> RailAllocationScreen(viewModel)
                                 Screen.RailArrivals -> RailArrivalsScreen(viewModel)
+                                Screen.HighwayGantt -> HighwayGanttScreen(viewModel)
+                                Screen.HighwayDocks -> HighwayDocksScreen(viewModel)
+                                Screen.HighwaySectors -> HighwaySectorsScreen(viewModel)
+                                Screen.HighwayTrucks -> HighwayTrucksScreen(viewModel)
+                                Screen.HighwayCargos -> HighwayCargosScreen(viewModel)
+                                Screen.HighwayAppointments -> HighwayAppointmentsScreen(viewModel)
                                 else -> PlaceholderScreen(
                                     screen = viewModel.currentScreen,
                                     onBackToLineup = { viewModel.currentScreen = Screen.Lineup }

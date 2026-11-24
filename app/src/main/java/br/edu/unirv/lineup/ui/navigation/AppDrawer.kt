@@ -300,6 +300,7 @@ private fun iconForScreen(screen: Screen): ImageVector {
         is Screen.RailAllocations -> Icons.Default.CheckCircle
         is Screen.RailArrivals -> Icons.Default.DateRange
         is Screen.HighwayGantt -> Icons.Default.DateRange
+        is Screen.HighwayDocks -> Icons.AutoMirrored.Filled.List
         is Screen.HighwaySectors -> Icons.Default.Place
         is Screen.HighwayTrucks -> Icons.Default.ShoppingCart
         is Screen.HighwayCargos -> Icons.AutoMirrored.Filled.List

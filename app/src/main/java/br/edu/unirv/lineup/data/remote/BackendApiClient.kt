@@ -1,6 +1,11 @@
 package br.edu.unirv.lineup.data.remote
 
 import br.edu.unirv.lineup.data.model.CargoDirection
+import br.edu.unirv.lineup.data.model.HighwayCargoItem
+import br.edu.unirv.lineup.data.model.HighwayLine
+import br.edu.unirv.lineup.data.model.HighwaySector
+import br.edu.unirv.lineup.data.model.RegisteredTruck
+import br.edu.unirv.lineup.data.model.TruckSchedule
 import br.edu.unirv.lineup.data.model.LocomotiveRecord
 import br.edu.unirv.lineup.data.model.PeraStateResponse
 import br.edu.unirv.lineup.data.model.PortCargoCatalogItem
@@ -31,9 +36,10 @@ class BackendApiClient(private val config: BackendConfig) {
     private val jsonMediaType = "application/json; charset=utf-8".toMediaType()
 
     private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(4, TimeUnit.SECONDS)
-        .readTimeout(8, TimeUnit.SECONDS)
-        .writeTimeout(8, TimeUnit.SECONDS)
+        // RNF004: timeouts explícitos (5 s conexão / 10 s leitura e escrita)
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .writeTimeout(10, TimeUnit.SECONDS)
         .build()
 
     suspend fun checkConnection(): Boolean = withContext(Dispatchers.IO) {
@@ -362,4 +368,65 @@ class BackendApiClient(private val config: BackendConfig) {
         val cargoProfile: CargoCategory,
         val averageRateTonsDay: String
     )
+
+    // ================= MÓDULO RODOVIA (RF017 a RF022) =================
+    private fun highwayRequest(method: String, path: String, payload: Any? = null): String {
+        val body = payload?.let { gson.toJson(it).toRequestBody(jsonMediaType) }
+            ?: if (method == "GET" || method == "DELETE") null else "{}".toRequestBody(jsonMediaType)
+        val request = Request.Builder().url("${config.baseUrl}/api/highway/$path").method(method, body).build()
+        return client.newCall(request).execute().use { response ->
+            val content = response.body?.string().orEmpty()
+            check(response.isSuccessful) { "HTTP ${response.code}: ${content.ifBlank { response.message }}" }
+            content
+        }
+    }
+
+    private inline fun <reified T> parse(json: String): T = gson.fromJson(json, object : TypeToken<T>() {}.type)
+
+    suspend fun fetchHighwayLines(): List<HighwayLine> = withContext(Dispatchers.IO) {
+        parse<List<HighwayLine>>(highwayRequest("GET", "lines?includeTrucks=true"))
+    }
+
+    suspend fun fetchHighwaySectors(): List<HighwaySector> = withContext(Dispatchers.IO) {
+        parse<List<HighwaySector>>(highwayRequest("GET", "sectors"))
+    }
+
+    suspend fun fetchHighwayTrucks(): List<RegisteredTruck> = withContext(Dispatchers.IO) {
+        parse<List<RegisteredTruck>>(highwayRequest("GET", "trucks"))
+    }
+
+    suspend fun fetchHighwayCargos(): List<HighwayCargoItem> = withContext(Dispatchers.IO) {
+        parse<List<HighwayCargoItem>>(highwayRequest("GET", "cargos"))
+    }
+
+    suspend fun saveHighwaySchedule(schedule: TruckSchedule): TruckSchedule = withContext(Dispatchers.IO) {
+        val json = if (schedule.id > 0L) highwayRequest("PUT", "schedules/${schedule.id}", schedule)
+        else highwayRequest("POST", "schedules", schedule)
+        if (json.isBlank()) schedule else gson.fromJson(json, TruckSchedule::class.java)
+    }
+
+    suspend fun deleteHighwaySchedule(truckId: Long) = withContext(Dispatchers.IO) {
+        highwayRequest("DELETE", "schedules/$truckId")
+        Unit
+    }
+
+    suspend fun saveHighwayTruck(truck: RegisteredTruck, editing: Boolean) = withContext(Dispatchers.IO) {
+        if (editing) highwayRequest("PUT", "trucks/${truck.truckCode}", truck) else highwayRequest("POST", "trucks", truck)
+        Unit
+    }
+
+    suspend fun deleteHighwayTruck(truckCode: String): Int = withContext(Dispatchers.IO) {
+        highwayRequest("DELETE", "trucks/$truckCode")
+        0
+    }
+
+    suspend fun saveHighwayCargo(cargo: HighwayCargoItem, editing: Boolean) = withContext(Dispatchers.IO) {
+        if (editing) highwayRequest("PUT", "cargos/${cargo.cargoCode}", cargo) else highwayRequest("POST", "cargos", cargo)
+        Unit
+    }
+
+    suspend fun deleteHighwayCargo(cargoCode: String) = withContext(Dispatchers.IO) {
+        highwayRequest("DELETE", "cargos/$cargoCode")
+        Unit
+    }
 }

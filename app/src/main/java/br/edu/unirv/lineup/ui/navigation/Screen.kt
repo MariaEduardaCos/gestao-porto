@@ -20,6 +20,7 @@ sealed class Screen(val title: String, val group: String, val route: String) {
 
     // Grupo Rodovia
     data object HighwayGantt : Screen("Gantt Rodoviário (180 Docas)", "RODOVIA", "highway_gantt")
+    data object HighwayDocks : Screen("Docas & Gates (180 Linhas)", "RODOVIA", "highway_docks")
     data object HighwaySectors : Screen("Setores Portuários & Pátio", "RODOVIA", "highway_sectors")
     data object HighwayTrucks : Screen("Caminhões & Frotas", "RODOVIA", "highway_trucks")
     data object HighwayCargos : Screen("Cargas Rodoviárias", "RODOVIA", "highway_cargos")
@@ -31,6 +32,6 @@ sealed class Screen(val title: String, val group: String, val route: String) {
     companion object {
         val portScreens: List<Screen> get() = listOf(Lineup, PortBerths, PortArrivals, PortVessels, PortCargos, PortTides)
         val railScreens: List<Screen> get() = listOf(RailPera, RailBranches, RailAxes, RailLocomotives, RailWagons, RailAllocations, RailArrivals)
-        val highwayScreens: List<Screen> get() = listOf(HighwayGantt, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
+        val highwayScreens: List<Screen> get() = listOf(HighwayGantt, HighwayDocks, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
     }
 }

@@ -1,6 +1,7 @@
 package br.edu.unirv.lineup.ui.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -23,6 +24,14 @@ import br.edu.unirv.lineup.data.model.TrainArrivalRecord
 import br.edu.unirv.lineup.data.model.WagonAllocation
 import br.edu.unirv.lineup.data.model.WagonRecord
 import br.edu.unirv.lineup.data.repository.RailRepository
+import br.edu.unirv.lineup.data.repository.HighwayRepository
+import br.edu.unirv.lineup.data.model.HighwayCargoItem
+import br.edu.unirv.lineup.data.model.HighwayLine
+import br.edu.unirv.lineup.data.model.HighwayRules
+import br.edu.unirv.lineup.data.model.HighwaySector
+import br.edu.unirv.lineup.data.model.QuarterHour
+import br.edu.unirv.lineup.data.model.RegisteredTruck
+import br.edu.unirv.lineup.data.model.TruckSchedule
 import br.edu.unirv.lineup.data.remote.BackendApiClient
 import br.edu.unirv.lineup.data.remote.BackendConfig
 import br.edu.unirv.lineup.data.repository.PortRepository
@@ -39,6 +48,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val apiClient = BackendApiClient(config)
     val repository = PortRepository(application, config, apiClient)
     val railRepository = RailRepository(application, config, apiClient)
+    val highwayRepository = HighwayRepository(application, config, apiClient)
 
     // Estado Geral da UI
     var currentScreen by mutableStateOf<Screen>(Screen.Lineup)
@@ -99,6 +109,104 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
     }
+    // Estado do Módulo Rodovia (RF017 a RF022)
+    var highwayLines by mutableStateOf<List<HighwayLine>>(emptyList())
+        private set
+    var highwaySectors by mutableStateOf<List<HighwaySector>>(emptyList())
+        private set
+    var registeredTrucks by mutableStateOf<List<RegisteredTruck>>(emptyList())
+        private set
+    var highwayCargos by mutableStateOf<List<HighwayCargoItem>>(emptyList())
+        private set
+    var selectedHighwayDay by mutableIntStateOf(1)
+        private set
+    var highwayPage by mutableIntStateOf(1)
+        private set
+    val highwayPageSize = 5
+
+    val highwayTotalPages: Int
+        get() = max(1, ceil(highwayLines.size / highwayPageSize.toDouble()).toInt())
+
+    /** 5 docas por página (36 páginas) para manter o Canvas leve (RNF001 / RNF009). */
+    val highwayPageLines: List<HighwayLine>
+        get() = highwayLines.drop((highwayPage - 1) * highwayPageSize).take(highwayPageSize)
+
+    /** Todos os agendamentos em ordem cronológica (RF022). Recalculado só quando as docas mudam. */
+    val highwayAppointments: List<TruckSchedule> by derivedStateOf {
+        highwayLines.asSequence().flatMap { it.trucks.asSequence() }
+            .sortedWith(compareBy({ it.dayNumber }, { it.startSlot }, { it.lineCode }))
+            .toList()
+    }
+
+    fun selectHighwayDay(day: Int) {
+        selectedHighwayDay = day.coerceIn(1, QuarterHour.DAYS_PER_MONTH)
+    }
+
+    fun goToHighwayPage(page: Int) {
+        highwayPage = page.coerceIn(1, highwayTotalPages)
+    }
+
+    fun highwayLine(code: String): HighwayLine? = highwayLines.firstOrNull { it.code == code }
+
+    /** Validação reativa usada pelo TruckAppointmentDialog (RN016 / RN017). */
+    fun validateTruckSchedule(schedule: TruckSchedule): String? =
+        HighwayRules.validate(schedule, highwayLine(schedule.lineCode))
+
+    fun addOrUpdateTruck(schedule: TruckSchedule, done: () -> Unit = {}) {
+        validateTruckSchedule(schedule)?.let { errorMessage = it; return }
+        changePortData("Agendamento ${schedule.plate} salvo em ${schedule.lineCode}.", done) {
+            highwayRepository.saveSchedule(schedule)
+            highwayLines = highwayRepository.getLines()
+        }
+    }
+
+    fun deleteTruck(truckId: Long, done: () -> Unit = {}) =
+        changePortData("Agendamento removido.", done) {
+            highwayRepository.deleteSchedule(truckId)
+            highwayLines = highwayRepository.getLines()
+        }
+
+    fun saveRegisteredTruck(truck: RegisteredTruck, editing: Boolean, done: () -> Unit = {}) {
+        val normalized = truck.copy(plate = RegisteredTruck.normalizePlate(truck.plate))
+        if (!RegisteredTruck.isValidPlate(normalized.plate)) {
+            errorMessage = "RN019: placa ${truck.plate} fora do padrão Mercosul (ABC-1D23)."
+            return
+        }
+        changePortData("Caminhão ${normalized.title} salvo.", done) {
+            highwayRepository.saveTruck(normalized, editing)
+            registeredTrucks = highwayRepository.getTrucks()
+            highwayLines = highwayRepository.getLines() // placa/frota refletidas no Gantt
+        }
+    }
+
+    /** RN024: remove o caminhão e atualiza o Gantt, já que seus agendamentos saem junto. */
+    fun deleteRegisteredTruck(truckCode: String, done: () -> Unit = {}) =
+        changePortData("Caminhão removido junto com seus agendamentos.", done) {
+            highwayRepository.deleteTruck(truckCode)
+            registeredTrucks = highwayRepository.getTrucks()
+            highwayLines = highwayRepository.getLines()
+        }
+
+    fun saveHighwayCargo(cargo: HighwayCargoItem, editing: Boolean, done: () -> Unit = {}) =
+        changePortData("Carga ${cargo.name} salva.", done) {
+            highwayRepository.saveCargo(cargo, editing)
+            highwayCargos = highwayRepository.getCargos()
+        }
+
+    fun deleteHighwayCargo(cargoCode: String, done: () -> Unit = {}) =
+        changePortData("Carga removida.", done) {
+            highwayRepository.deleteCargo(cargoCode)
+            highwayCargos = highwayRepository.getCargos()
+        }
+
+    private suspend fun refreshHighwayData() {
+        highwaySectors = highwayRepository.getSectors()
+        highwayCargos = highwayRepository.getCargos()
+        registeredTrucks = highwayRepository.getTrucks()
+        highwayLines = highwayRepository.getLines()
+        highwayPage = highwayPage.coerceIn(1, highwayTotalPages)
+    }
+
     var showWagonsModal by mutableStateOf(false)
     var selectedLocomotiveForWagons by mutableStateOf<String?>(null)
 
@@ -130,6 +238,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 // Carrega berços e suas programações
                 refreshBerths()
                 refreshRailData()
+                refreshHighwayData()
             } catch (e: Exception) {
                 errorMessage = "Erro ao carregar dados: ${e.localizedMessage}"
             } finally {
