@@ -1,6 +1,7 @@
 package br.edu.unirv.lineup.ui.viewmodel
 
 import android.app.Application
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -15,9 +16,26 @@ import br.edu.unirv.lineup.data.model.CargoCategory
 import br.edu.unirv.lineup.data.model.LineupKpiMetrics
 import br.edu.unirv.lineup.data.model.RegisteredVessel
 import br.edu.unirv.lineup.data.model.ShipSchedule
+import br.edu.unirv.lineup.data.model.LocomotiveRecord
+import br.edu.unirv.lineup.data.model.RailAxisYard
+import br.edu.unirv.lineup.data.model.RailTerminalBranch
 import br.edu.unirv.lineup.data.model.TideTable
+import br.edu.unirv.lineup.data.model.TrainArrivalRecord
+import br.edu.unirv.lineup.data.model.WagonAllocation
+import br.edu.unirv.lineup.data.model.WagonRecord
+import br.edu.unirv.lineup.data.repository.RailRepository
+import br.edu.unirv.lineup.data.repository.HighwayRepository
+import br.edu.unirv.lineup.data.model.HighwayCargoItem
+import br.edu.unirv.lineup.data.model.HighwayLine
+import br.edu.unirv.lineup.data.model.HighwayRules
+import br.edu.unirv.lineup.data.model.HighwaySector
+import br.edu.unirv.lineup.data.model.QuarterHour
+import br.edu.unirv.lineup.data.model.RegisteredTruck
+import br.edu.unirv.lineup.data.model.TruckSchedule
 import br.edu.unirv.lineup.data.remote.BackendApiClient
 import br.edu.unirv.lineup.data.remote.BackendConfig
+import br.edu.unirv.lineup.data.remote.RailDates
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import br.edu.unirv.lineup.data.repository.PortRepository
 import br.edu.unirv.lineup.ui.navigation.Screen
 import kotlinx.coroutines.launch
@@ -31,6 +49,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val config = BackendConfig(application)
     private val apiClient = BackendApiClient(config)
     val repository = PortRepository(application, config, apiClient)
+    val railRepository = RailRepository(application, config, apiClient)
+    val highwayRepository = HighwayRepository(application, config, apiClient)
 
     // Estado Geral da UI
     var currentScreen by mutableStateOf<Screen>(Screen.Lineup)
@@ -51,6 +71,178 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     var cargos by mutableStateOf<List<PortCargoCatalogItem>>(emptyList())
         private set
 
+    // Estado do Módulo Ferrovia (RF010 a RF016)
+    var railBranches by mutableStateOf<List<RailTerminalBranch>>(emptyList())
+        private set
+    var railAxesYards by mutableStateOf<List<RailAxisYard>>(emptyList())
+        private set
+    var locomotives by mutableStateOf<List<LocomotiveRecord>>(emptyList())
+        private set
+    var wagons by mutableStateOf<List<WagonRecord>>(emptyList())
+        private set
+    var wagonAllocations by mutableStateOf<List<WagonAllocation>>(emptyList())
+        private set
+    var railArrivals by mutableStateOf<List<TrainArrivalRecord>>(emptyList())
+        private set
+    var selectedPeraDate by mutableStateOf("04/11/2026")
+    var selectedPeraHour by mutableIntStateOf(9)
+        private set
+    /** Trens ativos na Pera para a data/hora selecionadas (RN011), vindos de GET /api/rail/pera/state ou filtro local. */
+    var peraActiveTrains by mutableStateOf<List<TrainArrivalRecord>>(emptyList())
+        private set
+    var peraDailySchedule by mutableStateOf<List<TrainArrivalRecord>>(emptyList())
+        private set
+    var isTestingConnection by mutableStateOf(false)
+        private set
+    var connectionTestResult by mutableStateOf<Pair<Boolean, String>?>(null)
+        private set
+    private var peraStateJob: kotlinx.coroutines.Job? = null
+
+    fun selectPeraDate(date: String) {
+        try {
+            selectedPeraDate = RailDates.formatted(date)
+            peraActiveTrains = emptyList()
+            peraDailySchedule = emptyList()
+            refreshPeraState()
+        } catch (_: java.time.format.DateTimeParseException) {
+            errorMessage = "Informe uma data válida no formato dd/MM/aaaa."
+        }
+    }
+
+    fun selectPeraHour(hour: Int) {
+        val h = hour.coerceIn(0, 23)
+        if (h == selectedPeraHour && peraActiveTrains.isNotEmpty()) return
+        selectedPeraHour = h
+        refreshPeraState()
+    }
+
+    fun refreshPeraState() {
+        peraStateJob?.cancel()
+        val date = selectedPeraDate
+        val hour = selectedPeraHour
+        peraStateJob = viewModelScope.launch {
+            try {
+                val normalizedDate = RailDates.formatted(date)
+                val state = railRepository.getPeraState(normalizedDate, hour)
+                if (date == selectedPeraDate && hour == selectedPeraHour) {
+                    peraActiveTrains = state.activeTrains
+                    peraDailySchedule = state.dailySchedule
+                    railBranches = state.branches
+                    if (apiClient.lastReadUsedFallback) isOnline = false
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (date == selectedPeraDate && hour == selectedPeraHour) {
+                    peraActiveTrains = emptyList()
+                    peraDailySchedule = emptyList()
+                    errorMessage = "Falha ao consultar a Pera: ${e.localizedMessage}"
+                    isOnline = false
+                }
+            }
+        }
+    }
+    // Estado do Módulo Rodovia (RF017 a RF022)
+    var highwayLines by mutableStateOf<List<HighwayLine>>(emptyList())
+        private set
+    var highwaySectors by mutableStateOf<List<HighwaySector>>(emptyList())
+        private set
+    var registeredTrucks by mutableStateOf<List<RegisteredTruck>>(emptyList())
+        private set
+    var highwayCargos by mutableStateOf<List<HighwayCargoItem>>(emptyList())
+        private set
+    var selectedHighwayDay by mutableIntStateOf(1)
+        private set
+    var highwayPage by mutableIntStateOf(1)
+        private set
+    val highwayPageSize = 5
+
+    val highwayTotalPages: Int
+        get() = max(1, ceil(highwayLines.size / highwayPageSize.toDouble()).toInt())
+
+    /** 5 docas por página (36 páginas) para manter o Canvas leve (RNF001 / RNF009). */
+    val highwayPageLines: List<HighwayLine>
+        get() = highwayLines.drop((highwayPage - 1) * highwayPageSize).take(highwayPageSize)
+
+    /** Todos os agendamentos em ordem cronológica (RF022). Recalculado só quando as docas mudam. */
+    val highwayAppointments: List<TruckSchedule> by derivedStateOf {
+        highwayLines.asSequence().flatMap { it.trucks.asSequence() }
+            .sortedWith(compareBy({ it.dayNumber }, { it.startSlot }, { it.lineCode }))
+            .toList()
+    }
+
+    fun selectHighwayDay(day: Int) {
+        selectedHighwayDay = day.coerceIn(1, QuarterHour.DAYS_PER_MONTH)
+    }
+
+    fun goToHighwayPage(page: Int) {
+        highwayPage = page.coerceIn(1, highwayTotalPages)
+    }
+
+    fun highwayLine(code: String): HighwayLine? = highwayLines.firstOrNull { it.code == code }
+
+    /** Validação reativa usada pelo TruckAppointmentDialog (RN016 / RN017). */
+    fun validateTruckSchedule(schedule: TruckSchedule): String? =
+        HighwayRules.validate(schedule, highwayLine(schedule.lineCode))
+
+    fun addOrUpdateTruck(schedule: TruckSchedule, done: () -> Unit = {}) {
+        validateTruckSchedule(schedule)?.let { errorMessage = it; return }
+        changePortData("Agendamento ${schedule.plate} salvo em ${schedule.lineCode}.", done) {
+            highwayRepository.saveSchedule(schedule)
+            highwayLines = highwayRepository.getLines()
+        }
+    }
+
+    fun deleteTruck(truckId: Long, done: () -> Unit = {}) =
+        changePortData("Agendamento removido.", done) {
+            highwayRepository.deleteSchedule(truckId)
+            highwayLines = highwayRepository.getLines()
+        }
+
+    fun saveRegisteredTruck(truck: RegisteredTruck, editing: Boolean, done: () -> Unit = {}) {
+        val normalized = truck.copy(plate = RegisteredTruck.normalizePlate(truck.plate))
+        if (!RegisteredTruck.isValidPlate(normalized.plate)) {
+            errorMessage = "RN019: placa ${truck.plate} fora do padrão Mercosul (ABC-1D23)."
+            return
+        }
+        changePortData("Caminhão ${normalized.title} salvo.", done) {
+            highwayRepository.saveTruck(normalized, editing)
+            registeredTrucks = highwayRepository.getTrucks()
+            highwayLines = highwayRepository.getLines() // placa/frota refletidas no Gantt
+        }
+    }
+
+    /** RN024: remove o caminhão e atualiza o Gantt, já que seus agendamentos saem junto. */
+    fun deleteRegisteredTruck(truckCode: String, done: () -> Unit = {}) =
+        changePortData("Caminhão removido junto com seus agendamentos.", done) {
+            highwayRepository.deleteTruck(truckCode)
+            registeredTrucks = highwayRepository.getTrucks()
+            highwayLines = highwayRepository.getLines()
+        }
+
+    fun saveHighwayCargo(cargo: HighwayCargoItem, editing: Boolean, done: () -> Unit = {}) =
+        changePortData("Carga ${cargo.name} salva.", done) {
+            highwayRepository.saveCargo(cargo, editing)
+            highwayCargos = highwayRepository.getCargos()
+        }
+
+    fun deleteHighwayCargo(cargoCode: String, done: () -> Unit = {}) =
+        changePortData("Carga removida.", done) {
+            highwayRepository.deleteCargo(cargoCode)
+            highwayCargos = highwayRepository.getCargos()
+        }
+
+    private suspend fun refreshHighwayData() {
+        highwaySectors = highwayRepository.getSectors()
+        highwayCargos = highwayRepository.getCargos()
+        registeredTrucks = highwayRepository.getTrucks()
+        highwayLines = highwayRepository.getLines()
+        highwayPage = highwayPage.coerceIn(1, highwayTotalPages)
+    }
+
+    var showWagonsModal by mutableStateOf(false)
+    var selectedLocomotiveForWagons by mutableStateOf<String?>(null)
+
     // Filtros e Paginação (RF003)
     var selectedCategories = mutableStateListOf<CargoCategory>()
     var searchQuery by mutableStateOf("")
@@ -67,6 +259,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isLoading = true
             errorMessage = null
             try {
+                apiClient.lastReadUsedFallback = false
                 // Checa status de conexão
                 isOnline = repository.checkConnection()
                 isMockMode = config.isMockMode
@@ -78,6 +271,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
                 // Carrega berços e suas programações
                 refreshBerths()
+                refreshRailData()
+                refreshHighwayData()
+                if (apiClient.lastReadUsedFallback) isOnline = false
             } catch (e: Exception) {
                 errorMessage = "Erro ao carregar dados: ${e.localizedMessage}"
             } finally {
@@ -194,6 +390,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         repository.setActiveTide(tideId)
         refreshTides()
         refreshBerths()
+                refreshRailData()
     }
 
     fun saveTide(label: String, fileName: String, csv: String, existing: TideTable?, onSaved: () -> Unit) =
@@ -206,6 +403,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveTide(table, csv)
             refreshTides()
             refreshBerths()
+                refreshRailData()
         }
 
     fun deleteTide(id: Long, done: () -> Unit) = changePortData("Tábua de marés excluída.", done) {
@@ -218,12 +416,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val order = if (editing) berth.displayOrder else (allBerths.maxOfOrNull { it.displayOrder } ?: 0) + 1
         repository.addOrUpdateBerth(berth.copy(displayOrder = order), editing)
         refreshBerths()
+                refreshRailData()
     }
 
     fun deleteBerth(id: String, done: () -> Unit) = changePortData("Berço excluído.", done) {
         require(allBerths.first { it.id == id }.schedules.isEmpty()) { "Remova ou reprograme as atracações desse berço primeiro." }
         repository.deleteBerth(id)
         refreshBerths()
+                refreshRailData()
     }
 
     fun saveVessel(vessel: RegisteredVessel, editing: Boolean, done: () -> Unit) =
@@ -233,6 +433,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveVessel(vessel, editing)
             vessels = repository.getVessels()
             refreshBerths()
+                refreshRailData()
         }
 
     fun deleteVessel(imo: String, done: () -> Unit) = changePortData("Navio excluído.", done) {
@@ -265,6 +466,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 errorMessage = e.localizedMessage ?: "Falha ao atualizar os dados."
+                if (!config.isMockMode) {
+                    try {
+                        refreshBerths()
+                        refreshRailData()
+                        refreshHighwayData()
+                    } catch (refreshError: Exception) {
+                        if (refreshError is kotlinx.coroutines.CancellationException) throw refreshError
+                        isOnline = false
+                    }
+                }
             } finally {
                 isLoading = false
             }
@@ -324,6 +535,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val lastOrder = allBerths.maxOfOrNull { it.displayOrder } ?: 0
                 repository.addOrUpdateBerth(berth.copy(displayOrder = lastOrder + 1))
                 refreshBerths()
+                refreshRailData()
                 selectedCategories.clear()
                 searchQuery = berth.id
                 currentPage = 1
@@ -351,6 +563,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.addOrUpdateShip(berthId, schedule)
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Navio '${schedule.shipName}' salvo com sucesso!"
                 onSuccess()
             } catch (e: Exception) {
@@ -385,6 +598,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.moveOrResizeShip(scheduleId, newStart, newEnd, targetBerthId)
                 // Recarrega berths
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Janela atualizada: Dias %.1f a %.1f".format(newStart, newEnd)
             } catch (e: Exception) {
                 errorMessage = "Erro ao mover navio: ${e.localizedMessage}"
@@ -402,6 +616,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 repository.deleteShip(scheduleId)
                 refreshBerths()
+                refreshRailData()
                 successMessage = "Atracação excluída com sucesso!"
                 onSuccess()
             } catch (e: Exception) {
@@ -419,10 +634,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Configurações do Servidor REST (RF002)
-    fun setBackendUrl(url: String) {
-        config.baseUrl = url
+    fun saveAndTestBackendUrl(url: String) {
+        if (isTestingConnection || isLoading) return
+        val parsed = url.trim().toHttpUrlOrNull()
+        if (parsed == null || parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) {
+            connectionTestResult = false to "Informe uma URL HTTP ou HTTPS válida."
+            return
+        }
+        config.baseUrl = parsed.toString().removeSuffix("/")
+        connectionTestResult = null
+        isTestingConnection = true
         viewModelScope.launch {
-            isOnline = repository.checkConnection()
+            try {
+                val connected = apiClient.checkConnection()
+                isOnline = connected && !config.isMockMode
+                connectionTestResult = connected to if (connected) {
+                    "Endereço salvo. Conexão estabelecida com o LineupBackend (HTTP 200)."
+                } else {
+                    "Endereço salvo. Não foi possível conectar. Confira a URL e o servidor."
+                }
+                if (connected && !config.isMockMode) loadAllData()
+            } finally {
+                isTestingConnection = false
+            }
         }
     }
 
@@ -432,6 +666,112 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         this.isMockMode = isMock
         loadAllData()
     }
+
+
+    // ================= MÉTODOS MÓDULO FERROVIA (RF010 a RF016) =================
+    private suspend fun refreshRailData() {
+        railBranches = railRepository.getBranches()
+        railAxesYards = railRepository.getAxesYards()
+        locomotives = railRepository.getLocomotives()
+        wagons = railRepository.getWagons()
+        wagonAllocations = railRepository.getAllocations()
+        railArrivals = railRepository.getArrivals()
+        refreshPeraState()
+    }
+
+    fun openWagonsModal(locomotiveCode: String? = null) {
+        selectedLocomotiveForWagons = locomotiveCode ?: locomotives.firstOrNull()?.locomotiveCode
+        showWagonsModal = true
+    }
+
+    fun closeWagonsModal() {
+        showWagonsModal = false
+    }
+
+    fun toggleRailBranchAmv(code: String, active: Boolean) = changePortData(
+        if (active) "Chave AMV do ramal $code ativada." else "Chave AMV do ramal $code desativada."
+    ) {
+        railRepository.toggleBranchAmv(code, active)
+        railBranches = railRepository.getBranches()
+        refreshPeraState()
+    }
+
+    fun saveLocomotive(loco: LocomotiveRecord, editing: Boolean, done: () -> Unit) =
+        changePortData("Locomotiva ${loco.locomotiveCode} salva.", done) {
+            railRepository.saveLocomotive(loco, editing)
+            refreshRailData()
+        }
+
+    fun deleteLocomotive(code: String, done: () -> Unit) =
+        changePortData("Locomotiva $code excluída.", done) {
+            railRepository.deleteLocomotive(code)
+            refreshRailData()
+        }
+
+    fun saveWagon(wagon: WagonRecord, editing: Boolean = false, done: () -> Unit = {}) =
+        changePortData("Vagão ${wagon.wagonCode} salvo.", done) {
+            require(locomotives.any { it.locomotiveCode == wagon.locomotiveCode }) { "Selecione uma locomotiva cadastrada." }
+            require(wagons.count { it.locomotiveCode == wagon.locomotiveCode &&
+                it.wagonCode != wagon.wagonCode } < 140) { "RN010: máximo de 140 vagões por composição." }
+            railRepository.saveWagon(wagon, editing)
+            refreshRailData()
+        }
+
+    fun deleteWagon(wagonCode: String, done: () -> Unit = {}) =
+        changePortData("Vagão $wagonCode removido.", done) {
+            railRepository.deleteWagon(wagonCode)
+            refreshRailData()
+        }
+
+    /** RN012: o vagão precisa existir, pertencer à locomotiva e ocupar uma posição livre na composição. */
+    fun validateAllocation(allocation: WagonAllocation): String? {
+        val wagon = wagons.firstOrNull { it.wagonCode.equals(allocation.wagonCode, ignoreCase = true) }
+            ?: return "RN012: vagão ${allocation.wagonCode} não está cadastrado."
+        if (wagon.locomotiveCode != allocation.locomotiveCode) {
+            return "RN012: vagão ${wagon.wagonCode} pertence à locomotiva ${wagon.locomotiveCode}."
+        }
+        val others = wagonAllocations.filter { it.id != allocation.id && it.locomotiveCode == allocation.locomotiveCode }
+        if (allocation.position !in 1..(others.size + 1) || others.size >= 140) {
+            return "RN012: informe uma posição entre 1 e ${minOf(140, others.size + 1)}, sem lacunas."
+        }
+        if (others.any { it.wagonCode.equals(allocation.wagonCode, ignoreCase = true) }) {
+            return "RN012: vagão ${allocation.wagonCode} já está alocado nesta composição."
+        }
+        return null
+    }
+
+    fun saveAllocation(allocation: WagonAllocation, editing: Boolean, done: () -> Unit) {
+        validateAllocation(allocation)?.let { errorMessage = it; return }
+        changePortData("Alocação #${"%03d".format(allocation.position)} salva.", done) {
+            railRepository.saveAllocation(allocation, editing)
+            wagonAllocations = railRepository.getAllocations()
+        }
+    }
+
+    fun deleteAllocation(id: Long, done: () -> Unit) =
+        changePortData("Alocação removida.", done) {
+            railRepository.deleteAllocation(id)
+            wagonAllocations = railRepository.getAllocations()
+        }
+
+    fun saveRailArrival(arrival: TrainArrivalRecord, editing: Boolean, done: () -> Unit) =
+        changePortData("Janela ferroviária ${arrival.prefix} salva.", done) {
+            require(arrival.wagonCount in 1..140 && arrival.lengthKm.isFinite() &&
+                arrival.lengthKm > 0 && arrival.lengthKm <= 2.4) { "RN010: limite de 140 vagões e 2,4 km." }
+            require(arrival.startHour in 0..23 && arrival.endHour in 1..24 &&
+                arrival.endHour > arrival.startHour) { "Janela horária inválida." }
+            RailDates.parse(arrival.date)
+            railRepository.saveArrival(arrival, editing)
+            railArrivals = railRepository.getArrivals()
+            refreshPeraState()
+        }
+
+    fun deleteRailArrival(id: Long, done: () -> Unit) =
+        changePortData("Chegada ferroviária removida.", done) {
+            railRepository.deleteArrival(id)
+            railArrivals = railRepository.getArrivals()
+            refreshPeraState()
+        }
 
     fun clearMessages() {
         errorMessage = null

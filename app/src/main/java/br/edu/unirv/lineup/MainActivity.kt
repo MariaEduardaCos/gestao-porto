@@ -39,7 +39,14 @@ import androidx.compose.ui.unit.sp
 import br.edu.unirv.lineup.ui.navigation.AppDrawer
 import br.edu.unirv.lineup.ui.navigation.Screen
 import br.edu.unirv.lineup.ui.screens.PlaceholderScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayAppointmentsScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayCargosScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayDocksScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayGanttScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwaySectorsScreen
+import br.edu.unirv.lineup.ui.screens.highway.HighwayTrucksScreen
 import br.edu.unirv.lineup.ui.screens.port.*
+import br.edu.unirv.lineup.ui.screens.rail.*
 import br.edu.unirv.lineup.ui.screens.settings.SettingsScreen
 import br.edu.unirv.lineup.ui.theme.HighTideGreen
 import br.edu.unirv.lineup.ui.theme.LineupTheme
@@ -67,7 +74,11 @@ class MainActivity : ComponentActivity() {
                         AppDrawer(
                             currentScreen = viewModel.currentScreen,
                             onSelectScreen = { screen ->
-                                viewModel.currentScreen = screen
+                                if (screen is Screen.RailWagons) {
+                                    viewModel.openWagonsModal()
+                                } else {
+                                    viewModel.currentScreen = screen
+                                }
                                 coroutineScope.launch { drawerState.close() }
                             },
                             viewModel = viewModel
@@ -136,9 +147,32 @@ class MainActivity : ComponentActivity() {
                                 Screen.PortVessels -> PortShipsScreen(viewModel)
                                 Screen.PortTides -> PortTidesScreen(viewModel)
                                 Screen.PortArrivals -> PortArrivalsScreen(viewModel)
+                                Screen.RailPera -> RailPeraScreen(viewModel)
+                                Screen.RailBranches -> RailBranchesScreen(viewModel)
+                                Screen.RailAxes -> RailAxesScreen(viewModel)
+                                Screen.RailLocomotives -> RailLocomotivesScreen(viewModel)
+                                Screen.RailWagons -> {
+                                    RailLocomotivesScreen(viewModel)
+                                }
+                                Screen.RailAllocations -> RailAllocationScreen(viewModel)
+                                Screen.RailArrivals -> RailArrivalsScreen(viewModel)
+                                Screen.HighwayGantt -> HighwayGanttScreen(viewModel)
+                                Screen.HighwayDocks -> HighwayDocksScreen(viewModel)
+                                Screen.HighwaySectors -> HighwaySectorsScreen(viewModel)
+                                Screen.HighwayTrucks -> HighwayTrucksScreen(viewModel)
+                                Screen.HighwayCargos -> HighwayCargosScreen(viewModel)
+                                Screen.HighwayAppointments -> HighwayAppointmentsScreen(viewModel)
                                 else -> PlaceholderScreen(
                                     screen = viewModel.currentScreen,
                                     onBackToLineup = { viewModel.currentScreen = Screen.Lineup }
+                                )
+                            }
+
+                            if (viewModel.showWagonsModal) {
+                                WagonsManagementModal(
+                                    vm = viewModel,
+                                    initialLocomotiveCode = viewModel.selectedLocomotiveForWagons,
+                                    onDismiss = { viewModel.closeWagonsModal() }
                                 )
                             }
                         }

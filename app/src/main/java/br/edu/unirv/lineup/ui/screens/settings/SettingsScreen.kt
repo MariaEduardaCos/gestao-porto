@@ -35,7 +35,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,7 +47,6 @@ import br.edu.unirv.lineup.ui.theme.HighTideGreen
 import br.edu.unirv.lineup.ui.theme.OceanPrimary
 import br.edu.unirv.lineup.ui.theme.ScheduledOrange
 import br.edu.unirv.lineup.ui.viewmodel.MainViewModel
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
@@ -56,9 +54,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     var urlInput by remember { mutableStateOf(viewModel.config.baseUrl) }
-    var testResult by remember { mutableStateOf<Pair<Boolean, String>?>(null) }
-    var isTesting by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
+    val testResult = viewModel.connectionTestResult
+    val isTesting = viewModel.isTestingConnection
 
     Column(
         modifier = modifier
@@ -141,7 +138,6 @@ fun SettingsScreen(
                     value = urlInput,
                     onValueChange = {
                         urlInput = it
-                        viewModel.setBackendUrl(it)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -156,7 +152,6 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = {
                             urlInput = BackendConfig.URL_EMULATOR
-                            viewModel.setBackendUrl(BackendConfig.URL_EMULATOR)
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -166,7 +161,6 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = {
                             urlInput = BackendConfig.URL_LOCALHOST
-                            viewModel.setBackendUrl(BackendConfig.URL_LOCALHOST)
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -176,7 +170,6 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = {
                             urlInput = BackendConfig.URL_WIFI_SAMPLE
-                            viewModel.setBackendUrl(BackendConfig.URL_WIFI_SAMPLE)
                         },
                         modifier = Modifier.weight(1f)
                     ) {
@@ -188,17 +181,7 @@ fun SettingsScreen(
 
                 Button(
                     onClick = {
-                        isTesting = true
-                        testResult = null
-                        scope.launch {
-                            val ok = viewModel.repository.checkConnection()
-                            isTesting = false
-                            testResult = if (ok) {
-                                true to "Conexão estabelecida com sucesso com o LineupBackend! (HTTP 200)"
-                            } else {
-                                false to "Não foi possível conectar a '$urlInput'. Verifique se o backend está executando."
-                            }
-                        }
+                        viewModel.saveAndTestBackendUrl(urlInput)
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !isTesting
@@ -207,7 +190,7 @@ fun SettingsScreen(
                         CircularProgressIndicator(color = Color.White, modifier = Modifier.size(16.dp))
                     } else {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text("Testar Conexão REST", fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
+                        Text("Salvar e Testar Conexão", fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
 

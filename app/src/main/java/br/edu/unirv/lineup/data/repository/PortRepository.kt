@@ -70,6 +70,7 @@ class PortRepository(
                 try {
                     return@withContext remote()
                 } catch (_: java.io.IOException) {
+                    apiClient.lastReadUsedFallback = true
                     // Contingência de leitura quando o servidor estiver indisponível.
                 }
             }

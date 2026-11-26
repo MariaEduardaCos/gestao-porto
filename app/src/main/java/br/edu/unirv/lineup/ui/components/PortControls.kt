@@ -33,16 +33,17 @@ fun <T> PortList(
     key: (T) -> Any,
     busy: Boolean,
     feedback: String?,
-    onNew: () -> Unit,
+    onNew: (() -> Unit)?,
+    subtitle: String? = null,
     content: @Composable (T) -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text("${rows.size} registros", style = MaterialTheme.typography.labelMedium)
+                Text(subtitle ?: "${rows.size} registros", style = MaterialTheme.typography.labelMedium)
             }
-            Button(onClick = onNew, enabled = !busy) { Text("Novo +") }
+            if (onNew != null) Button(onClick = onNew, enabled = !busy) { Text("Novo +") }
         }
         PortField(query, onQuery, searchLabel)
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())

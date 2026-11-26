@@ -10,15 +10,17 @@ sealed class Screen(val title: String, val group: String, val route: String) {
     data object PortTides : Screen("Tábuas de Marés", "PORTOS", "port_tides")
 
     // Grupo Ferrovia
-    data object RailPera : Screen("Pera Ferroviária (FIPS)", "FERROVIA", "rail_pera")
-    data object RailBranches : Screen("Moegas e Ramais", "FERROVIA", "rail_branches")
-    data object RailAxes : Screen("Eixos e Pátios da Serra", "FERROVIA", "rail_axes")
-    data object RailLocomotives : Screen("Locomotivas", "FERROVIA", "rail_locomotives")
-    data object RailWagons : Screen("Gestão de Vagões", "FERROVIA", "rail_wagons")
-    data object RailAllocations : Screen("Alocações Trem-Vagão", "FERROVIA", "rail_allocations")
+    data object RailPera : Screen("Pera Ferroviária & Ramais (FIPS)", "FERROVIA", "rail_pera")
+    data object RailBranches : Screen("Moegas de Descarga & AMVs", "FERROVIA", "rail_branches")
+    data object RailAxes : Screen("Eixos Ferroviários & Pátios", "FERROVIA", "rail_axes")
+    data object RailLocomotives : Screen("Locomotivas e Frotas", "FERROVIA", "rail_locomotives")
+    data object RailWagons : Screen("Vagões por Composição", "FERROVIA", "rail_wagons")
+    data object RailAllocations : Screen("Alocação de Vagões em Trens", "FERROVIA", "rail_allocations")
+    data object RailArrivals : Screen("Chegada de Locomotivas", "FERROVIA", "rail_arrivals")
 
     // Grupo Rodovia
     data object HighwayGantt : Screen("Gantt Rodoviário (180 Docas)", "RODOVIA", "highway_gantt")
+    data object HighwayDocks : Screen("Docas & Gates (180 Linhas)", "RODOVIA", "highway_docks")
     data object HighwaySectors : Screen("Setores Portuários & Pátio", "RODOVIA", "highway_sectors")
     data object HighwayTrucks : Screen("Caminhões & Frotas", "RODOVIA", "highway_trucks")
     data object HighwayCargos : Screen("Cargas Rodoviárias", "RODOVIA", "highway_cargos")
@@ -29,7 +31,7 @@ sealed class Screen(val title: String, val group: String, val route: String) {
 
     companion object {
         val portScreens: List<Screen> get() = listOf(Lineup, PortBerths, PortArrivals, PortVessels, PortCargos, PortTides)
-        val railScreens: List<Screen> get() = listOf(RailPera, RailBranches, RailAxes, RailLocomotives, RailWagons, RailAllocations)
-        val highwayScreens: List<Screen> get() = listOf(HighwayGantt, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
+        val railScreens: List<Screen> get() = listOf(RailPera, RailBranches, RailAxes, RailLocomotives, RailWagons, RailAllocations, RailArrivals)
+        val highwayScreens: List<Screen> get() = listOf(HighwayGantt, HighwayDocks, HighwaySectors, HighwayTrucks, HighwayCargos, HighwayAppointments)
     }
 }

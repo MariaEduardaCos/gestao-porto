@@ -1,29 +1,57 @@
-# Módulo de Lineup de Navios
+# Gêmeo Digital do Porto de Santos — N3
 
-Projeto Android em Kotlin, Jetpack Compose e Material 3. Uma instalação nova abre o Lineup com o modo local ativado. Os dados acompanham o aplicativo e podem ser usados sem servidor.
+Aplicativo Android em Kotlin, Jetpack Compose e Material 3 com os módulos Portos, Ferrovia FIPS e Rodovia. O projeto utiliza MVVM, dados locais de demonstração e integração HTTP/JSON com o LineupBackend fornecido pelo professor.
 
-## Executar pelo Android Studio
+## Executar
 
-1. Extraia o ZIP e abra a pasta `LineupNavios` no Android Studio.
-2. Configure o Gradle para usar o JDK 17 e instale o Android SDK 34. Sincronize o projeto. A primeira sincronização pode baixar dependências.
-3. Selecione um emulador ou dispositivo com Android 9 (API 28) ou superior e clique em **Run**.
+Abra esta pasta no Android Studio. Use JDK 17, Android SDK 34 e dispositivo Android 9 (API 28) ou superior. Aguarde a sincronização das dependências e execute o aplicativo.
 
-## Demonstrar o módulo
+Uma instalação nova começa em **Modo Dados Mocados**. Os dados locais incluem 60 berços, 152 navios de catálogo, 153 atracações de novembro, as três tábuas de marés, dados ferroviários e 180 docas rodoviárias. Alterações locais são salvas no dispositivo. Para restaurar a demonstração, limpe os dados do aplicativo nas configurações do Android.
 
-- Abra o grupo **PORTOS** no menu lateral para acessar Lineup, Berços, Cargas, Navios, Tábuas de Marés e Atracações.
-- Novembro começa com 60 berços, 152 embarcações no catálogo e 153 atracações. Junho e setembro têm tábuas próprias e começam sem atracações. Ao retornar a um mês, sua programação reaparece. O gráfico, os indicadores e a lista usam o mês ativo.
-- Toque no casco para consultar ou editar, arraste pelo centro para mover a janela ou use as extremidades para redimensionar. As janelas são validadas contra sobreposição e maré baixa. Atracações concluídas permanecem disponíveis para consulta.
-- O cadastro calcula o término por `ceil(tonelagem / prancha)`. Na edição, é possível ajustar o dia final ou recalculá-lo pela prancha. O catálogo inclui 15 cargas. As taxas em t/dia de contêineres, veículos e cruzeiros são parâmetros simulados para a demonstração.
-- As tábuas usam CSVs com 48 leituras por dia. O gráfico usa as alturas medidas, e a tela de tábuas mostra a mínima, a máxima e o status de cada dia.
+## Conectar ao backend do professor
 
-As alterações locais são guardadas no dispositivo. Para voltar aos dados iniciais, limpe os dados do aplicativo nas configurações do Android.
+1. Inicie o PostgreSQL e o LineupBackend na máquina do servidor, conforme os materiais fornecidos.
+2. No aplicativo, abra **Configurações** e informe a URL apropriada.
+   - Emulador na mesma máquina do servidor — `http://10.0.2.2:8080`.
+   - Celular por USB — execute `adb reverse tcp:8080 tcp:8080` na máquina e use `http://localhost:8080`.
+   - Celular por Wi-Fi — use o IP da máquina na mesma rede, como `http://192.168.0.21:8080`. A porta deve estar acessível.
+3. Toque em **Salvar e Testar Conexão**. O teste consulta `GET /api/port/tides/active`.
+4. Desative **Modo Dados Mocados** para ler e gravar no servidor. Use Atualizar para recarregar os dados.
 
-## Testar e compilar
+A URL é persistida no aparelho. Falhas de conexão nas leituras acionam os dados de contingência e o indicador Offline. Escritas em modo conectado precisam da confirmação do servidor. Erros HTTP são apresentados na interface.
 
-Com JDK 17 e Android SDK 34 configurados, execute na pasta do projeto:
+## Demonstração dos módulos
+
+- **Portos** — Lineup com busca, 11 filtros de categoria, 5 berços por página, curva de maré, bloqueios de colisão/maré baixa, toque para editar, arraste e redimensionamento. Inclui cadastros de berços, cargas, navios, tábuas e lista de atracações. A duração pode ser calculada por `ceil(tonelagem / taxa diária)`. O mês ativo sincroniza o gráfico e a programação local. As tábuas contêm 48 leituras por dia.
+- **Ferrovia** — consulta por data e hora da Pera anti-horária, moegas e chaves AMV, eixos/pátios, locomotivas, modal de vagões, alocações e chegadas. As posições dos vagões são renumeradas ao mover ou remover registros. Os limites são 140 vagões e 2,4 km.
+- **Rodovia** — Gantt com 5 docas por página, 36 páginas, seleção de dia, slots de 15 minutos e edição por toque. Inclui docas, setores/Ecopátio, caminhões, cargas e agendamentos. Intervalos que atravessam a meia-noite aparecem nos dias correspondentes e participam da validação de colisões.
+
+A API fornecida mantém as chegadas de locomotivas (`/api/rail/arrivals`) e as composições da consulta da Pera (`/api/rail/pera/state`) como recursos distintos. No modo conectado, o diagrama e o cronograma da Pera representam o estado retornado por essa consulta.
+
+## Testes e APK
+
+Com JDK 17 e SDK configurados, execute:
 
 ```sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-O APK de debug é gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+O APK fica em `app/build/outputs/apk/debug/app-debug.apk`. Os testes verificam regras de colisão, marés, dados iniciais, conversão dos DTOs da API, slots mensais e ordenação ferroviária.
+
+Para executar também os testes de integração, use uma instância do backend com banco separado para testes:
+
+```sh
+LINEUP_INTEGRATION_URL=http://localhost:18080 ./gradlew :app:testDebugUnitTest
+```
+
+Os testes de integração criam registros próprios e tentam removê-los ao concluir. Sem essa variável, esses testes são ignorados.
+
+## Defesa
+
+Demonstre os três módulos e Configurações com o modo local desativado. Crie e edite registros, atualize a tela e confirme a persistência no PostgreSQL e em `logs/http_requests.log` do servidor. A fluidez e a ergonomia precisam ser conferidas no emulador e em aparelho físico.
+
+## Limitação verificada no backend fornecido
+
+Na validação com o PostgreSQL, o endpoint `POST /api/highway/schedules` retornou HTTP 500 com `NonUniqueObjectException`. Em `HighwayService.createTruckSchedule()`, a instância adicionada à coleção de uma linha já gerenciada é submetida também a `scheduleRepository.save()`, e o Hibernate detecta duas instâncias com o mesmo identificador durante o flush. A falha também deve ser investigada no servidor quando o aplicativo apresenta erro ao criar um agendamento.
+
+O aplicativo utiliza os campos exigidos pelo endpoint e apresenta a falha ao usuário. O teste `highwayCrudPersistsMonthSlotsAndRejectsCollision` reproduz o problema contra esse backend. A conclusão desse teste depende da correção da persistência no servidor fornecido. O modo local permite demonstrar criação, edição, exclusão e bloqueio de colisões.

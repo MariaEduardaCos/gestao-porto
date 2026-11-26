@@ -37,6 +37,11 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    testOptions {
+        unitTests.all {
+            it.systemProperty("lineup.integration.url", System.getenv("LINEUP_INTEGRATION_URL").orEmpty())
+        }
+    }
     buildFeatures {
         compose = true
     }
