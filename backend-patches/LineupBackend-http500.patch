@@ -1,0 +1,27 @@
+--- a/src/main/java/org/example/service/HighwayService.java
++++ b/src/main/java/org/example/service/HighwayService.java
+@@ -163,7 +163,8 @@
+             req.colorHex() != null && !req.colorHex().isBlank() ? req.colorHex().trim() : line.getSectorColorHex()
+         );
+         line.addTruckIfNoOverlap(schedule);
+-        return scheduleRepository.save(schedule);
++        // A linha gerenciada persiste esta mesma instância por cascade no commit.
++        return schedule;
+     }
+ 
+     public TruckScheduleEntity updateTruckSchedule(String truckId, TruckScheduleRequest req) {
+@@ -280,11 +281,9 @@
+         if (truckRepository.existsById(truck.getTruckCode())) {
+             RegisteredTruckEntity existing = truckRepository.findById(truck.getTruckCode()).orElseThrow();
+             String oldPlate = existing.getPlateAndFleet();
+-            if (!oldPlate.equalsIgnoreCase(truck.getPlateAndFleet())) {
+-                for (TruckScheduleEntity s : scheduleRepository.findByPlateAndFleetIgnoreCase(oldPlate)) {
+-                    s.setPlateAndFleet(truck.getPlateAndFleet());
+-                    s.setCarrierName(truck.getCarrierName());
+-                }
++            for (TruckScheduleEntity s : scheduleRepository.findByPlateAndFleetIgnoreCase(oldPlate)) {
++                s.setPlateAndFleet(truck.getPlateAndFleet());
++                s.setCarrierName(truck.getCarrierName());
+             }
+         }
+         return truckRepository.save(truck);

@@ -50,8 +50,17 @@ Os testes de integração criam registros próprios e tentam removê-los ao conc
 
 Demonstre os três módulos e Configurações com o modo local desativado. Crie e edite registros, atualize a tela e confirme a persistência no PostgreSQL e em `logs/http_requests.log` do servidor. A fluidez e a ergonomia precisam ser conferidas no emulador e em aparelho físico.
 
-## Limitação verificada no backend fornecido
+## Correções do backend e validação
 
-Na validação com o PostgreSQL, o endpoint `POST /api/highway/schedules` retornou HTTP 500 com `NonUniqueObjectException`. Em `HighwayService.createTruckSchedule()`, a instância adicionada à coleção de uma linha já gerenciada é submetida também a `scheduleRepository.save()`, e o Hibernate detecta duas instâncias com o mesmo identificador durante o flush. A falha também deve ser investigada no servidor quando o aplicativo apresenta erro ao criar um agendamento.
+A correção do servidor está em `backend-patches/LineupBackend-http500.patch`. Ela elimina o HTTP 500 na criação de agendamentos rodoviários e sincroniza a transportadora nos agendamentos vinculados após editar o cadastro do caminhão.
 
-O aplicativo utiliza os campos exigidos pelo endpoint e apresenta a falha ao usuário. O teste `highwayCrudPersistsMonthSlotsAndRejectsCollision` reproduz o problema contra esse backend. A conclusão desse teste depende da correção da persistência no servidor fornecido. O modo local permite demonstrar criação, edição, exclusão e bloqueio de colisões.
+Aplique o patch na pasta do `LineupBackend` fornecido, informando o caminho do arquivo:
+
+```sh
+git apply --check /caminho/LineupBackend-http500.patch
+git apply /caminho/LineupBackend-http500.patch
+```
+
+Reinicie o backend após a aplicação. Uma cópia que já contém as correções dispensa a aplicação do patch.
+
+A compilação do APK e os 26 testes locais passaram. Com o backend corrigido, os quatro testes de integração também passaram em um PostgreSQL separado, incluindo criação, edição, exclusão, persistência e rejeição de sobreposição. A validação visual em emulador e aparelho físico continua pendente.
