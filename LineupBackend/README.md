@@ -2,9 +2,11 @@
 
 API Spring Boot / Java 25 com JPA e PostgreSQL para os módulos Portos, Ferrovia e Rodovia.
 
-Para executar em outro computador, prefira o passo a passo do [README principal](../README.md): `docker compose up -d --build` na pasta superior inicia a API e um PostgreSQL persistente. O celular acessa o IP do computador na porta publicada; o banco não precisa ser exposto na rede.
+Para executar **sem Docker**, siga o [README principal](../README.md#como-executar-o-backend-sem-docker). Ele contém o passo a passo para instalar JDK 25, Maven 3.9+ e PostgreSQL 14+, criar `lineup_gravacao`, configurar a conexão no Windows/PowerShell ou Linux/macOS e iniciar `mvn spring-boot:run`.
 
-Sem Docker, configure um PostgreSQL local e as variáveis `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD`, e execute `mvn spring-boot:run` com JDK 25 e Maven 3.9+. O banco vazio é inicializado automaticamente; o banco existente é preservado.
+O serviço PostgreSQL deve estar ativo. Configure `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` para esse computador; as variáveis substituem a configuração antiga em 5433 do `application.properties`. O banco vazio é inicializado automaticamente; o banco existente é preservado. Mantenha o terminal aberto durante a gravação. Ctrl+C encerra somente a API.
+
+O celular acessa `http://IP_DO_COMPUTADOR:8080` na mesma rede Wi-Fi. Não é necessário cabo USB. Docker permanece como opção adicional, sem ser requisito deste procedimento.
 
 Os logs ficam em `logs/http_requests.log`. Cada chamada tem `X-Request-Id`; `METRICAS_HTTP` distingue processamento, auditoria e envio.
 

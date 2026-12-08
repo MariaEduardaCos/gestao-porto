@@ -2,51 +2,101 @@
 
 Aplicativo Android em **Kotlin, Jetpack Compose e Material 3**, com módulos de **Portos, Ferrovia e Rodovia** e API **Spring Boot + PostgreSQL**. Esta entrega inclui os fontes completos dos dois projetos, o APK Android **1.2 (versionCode 3)** e o roteiro de testes.
 
-## O que baixar para gravar em outro computador
+## Como executar o backend sem Docker
 
-- Baixe este repositório pelo botão **Code → Download ZIP** e extraia a pasta, ou clone:
+Este é o caminho principal para a gravação em outro computador. O backend roda pelo Maven e usa o PostgreSQL instalado nesse computador. Para usar o APK pronto, não precisa de Android Studio, emulador ou cabo USB. O celular se conecta por Wi-Fi.
 
-  ```sh
-  git clone https://github.com/MariaEduardaCos/gestao-porto.git
-  cd gestao-porto
-  ```
+### Baixar o projeto e instalar os programas
 
-- Baixe [LineupApp-N3-final.apk](apk/LineupApp-N3-final.apk?raw=true) para o celular Android 9 ou superior. Na página do arquivo, use **Download raw file** se o navegador não baixar diretamente.
-- No computador que executará o backend, instale [Docker Desktop](https://docs.docker.com/desktop/) (Windows/macOS) ou Docker Engine com o [plugin Docker Compose](https://docs.docker.com/compose/install/) (Linux).
-- Prepare esse mesmo computador com internet **antes da aula**: o primeiro início baixa as imagens e as dependências. O APK e o ZIP dos fontes não incluem as imagens do Docker.
-
-Para usar o APK pronto, não precisa de Android Studio, emulador, cabo USB, Java ou PostgreSQL instalados no computador: o Docker executa o servidor e o banco. O celular se conecta por Wi-Fi.
-
-## 1. Iniciar backend e banco
-
-Abra o terminal na pasta que contém `compose.yaml` e execute:
+Baixe este repositório pelo botão **Code → Download ZIP** e extraia a pasta, ou clone:
 
 ```sh
-docker compose up -d --build
+git clone https://github.com/MariaEduardaCos/gestao-porto.git
+cd gestao-porto
 ```
 
-Aguarde a compilação e a carga inicial. Confira:
+No computador do backend, instale:
+
+- **JDK 25**. O backend exige Java 25, conforme o `pom.xml`.
+- **Maven 3.9 ou superior**, disponível no PATH do terminal.
+- **PostgreSQL 14 ou superior**, com o serviço iniciado. Anote a senha do usuário `postgres` e a porta escolhida na instalação, normalmente **5432**. O pgAdmin pode ser usado para criar e consultar o banco.
+
+Abra um novo terminal após instalar e confira:
 
 ```sh
-docker compose ps
-docker compose logs --tail=50 api
+java -version
+mvn -version
 ```
 
-Quando o log mostrar `Started Main` e a carga inicial terminar, abra no navegador do computador:
+O Java exibido nos dois comandos deve ser **25**. Se o Maven mostrar outro Java, ajuste `JAVA_HOME` para o JDK 25 e abra o terminal novamente. Faça a instalação e o primeiro início **com internet antes da aula**, pois o Maven precisa baixar dependências.
+
+### 1. Criar o banco e iniciar a API
+
+**Somente na primeira execução nesse computador**, abra o pgAdmin, conecte-se ao servidor PostgreSQL com o usuário `postgres` e crie o banco **`lineup_gravacao`**: botão direito em **Databases → Create → Database**, nome `lineup_gravacao`, proprietário `postgres`, e **Save**.
+
+Alternativamente, se o comando `psql` estiver disponível no terminal, execute:
+
+```sh
+psql -h localhost -p 5432 -U postgres -d postgres -c "CREATE DATABASE lineup_gravacao;"
+```
+
+Digite a senha do PostgreSQL quando solicitada. Se o banco já existe, **use o banco existente**. Não o exclua para repetir a gravação. Não é necessário importar SQL: o backend cria as tabelas e carrega os dados iniciais quando o banco está vazio.
+
+Abra o terminal na pasta extraída que contém `LineupBackend`. Escolha o bloco do seu sistema, substitua **`SUA_SENHA`** pela senha do PostgreSQL e confira a porta **5432**.
+
+**Windows — PowerShell:**
+
+```powershell
+$env:SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5432/lineup_gravacao'
+$env:SPRING_DATASOURCE_USERNAME='postgres'
+$env:SPRING_DATASOURCE_PASSWORD='SUA_SENHA'
+$env:SERVER_ADDRESS='0.0.0.0'
+$env:SERVER_PORT='8080'
+cd LineupBackend
+mvn spring-boot:run
+```
+
+**Linux/macOS — terminal:**
+
+```sh
+export SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5432/lineup_gravacao'
+export SPRING_DATASOURCE_USERNAME='postgres'
+export SPRING_DATASOURCE_PASSWORD='SUA_SENHA'
+export SERVER_ADDRESS='0.0.0.0'
+export SERVER_PORT='8080'
+cd LineupBackend
+mvn spring-boot:run
+```
+
+Os comandos são alternativas: execute somente o bloco do seu sistema. Se você já está dentro de `LineupBackend`, não repita `cd LineupBackend`. Se sua senha contém uma aspa simples, configure a variável de senha pela interface de variáveis de ambiente do sistema, em vez de colá-la entre as aspas do exemplo.
+
+O arquivo `application.properties` tem uma configuração antiga em **5433**. As variáveis acima substituem essa configuração: use a porta, o usuário e a senha do PostgreSQL **desse computador**. O arquivo `.env` não é carregado por esse comando Maven.
+
+**Deixe esse terminal aberto durante toda a gravação.** Aguarde `Started Main` e o término da carga inicial. Abra no navegador do computador:
 
 ```text
 http://localhost:8080/api/highway/summary
 ```
 
-O resultado deve ser JSON com `totalLines: 180` em um banco novo. O PostgreSQL fica na rede interna do Docker; não é necessário liberar a porta do banco no computador.
+Deve aparecer JSON com `totalLines: 180` em um banco novo. Só prossiga para o celular depois que esse endereço responder.
 
-Em outras gravações no mesmo computador, basta:
+Para parar o backend, pressione **Ctrl+C** nesse terminal. Para iniciar novamente, configure as mesmas variáveis e execute `mvn spring-boot:run` na pasta `LineupBackend`. Os dados ficam no PostgreSQL e permanecem após parar a API ou fechar o aplicativo. O serviço do PostgreSQL também precisa estar ativo na próxima execução.
+
+### Atalho apenas para o computador Linux original da gravação
+
+Neste computador do projeto, o ambiente já preparado usa um banco próprio na pasta `.runtime/gravacao`, porta **5545**, e caminhos locais para Java/Maven. Na raiz do projeto, execute:
 
 ```sh
-docker compose up -d
+bash iniciar_gravacao.sh
 ```
 
+Mantenha esse terminal aberto. Se o backend antigo ainda estiver rodando, encerre-o com Ctrl+C antes de iniciar a versão corrigida. Para parar pelo script, use `bash parar_gravacao.sh` em outro terminal na raiz do projeto. Não remova `.runtime/gravacao`: ali estão os dados desse ambiente.
+
+Esse atalho depende da preparação deste computador. Em outro computador, siga a instalação e os comandos Windows/Linux acima. A pasta `.runtime` não acompanha o GitHub.
+
 ## 2. Instalar o APK sem USB
+
+Baixe o [APK 1.2](apk/LineupApp-N3-final.apk?raw=true) para um celular Android 9 ou superior. Se a versão 1.2 já está instalada, pode continuar com ela.
 
 Envie o arquivo `apk/LineupApp-N3-final.apk` para o celular por Drive ou outro meio de sua preferência e abra-o no Android. Se o sistema solicitar, permita a instalação para o aplicativo que abriu o arquivo. Depois de instalar, abra **Gêmeo Digital - Porto de Santos**.
 
@@ -55,7 +105,7 @@ O APK tem o mesmo certificado da versão 1.2 anteriormente entregue. Pode atuali
 ## 3. Conectar o celular ao computador da sala
 
 1. Conecte os dois à **mesma rede Wi-Fi**.
-2. Descubra o IPv4 do computador: `ipconfig` no Windows; `hostname -I` ou `ip addr` no Linux. Use o endereço da conexão Wi-Fi, não o endereço interno do Docker.
+2. Descubra o IPv4 do computador: `ipconfig` no Windows; `hostname -I` ou `ip addr` no Linux. Use o endereço da conexão Wi-Fi que comunica com o celular.
 3. No celular, abra o menu → **Config** / **Configuração de Servidor REST**.
 4. Desative **Modo Dados Mocados (Offline)**.
 5. Preencha a URL com o IP do computador, por exemplo:
@@ -77,19 +127,17 @@ http://IP_DO_COMPUTADOR:8080/api/highway/summary
 
 Se funciona no PC, mas não no celular, confira a rede e a permissão de entrada TCP 8080 no firewall do computador. Algumas redes institucionais isolam os dispositivos; nesse caso, use uma rede/hotspot que permita comunicação entre o celular e o PC. O endereço REST no app precisa acompanhar o IP dessa rede.
 
-Se a porta 8080 estiver ocupada, copie `.env.example` para `.env`, altere `LINEUP_API_PORT=8081` e reinicie com `docker compose up -d`. Use a porta 8081 no navegador e no aplicativo.
+Se o terminal mostrar que a porta 8080 está ocupada, escolha 8081: antes de iniciar o Maven, use `$env:SERVER_PORT='8081'` no PowerShell ou `export SERVER_PORT='8081'` no Linux/macOS. Use a porta 8081 no navegador e no aplicativo. Não encerre um programa desconhecido só para liberar a porta.
+
+Se aparecer `Connection refused`, confira se o serviço PostgreSQL está ativo e se a porta da URL JDBC é a correta. `password authentication failed` indica usuário/senha incorretos. `database ... does not exist` indica que falta criar o banco. `release version 25 not supported` indica que o Maven está usando um JDK diferente do 25.
 
 ## 4. Nova gravação, dados e persistência
 
-Um ambiente Docker novo começa com os **60 berços**, os catálogos e a programação inicial dos três módulos. Os cadastros feitos neste computador de desenvolvimento **não são enviados automaticamente pelo GitHub**. Em outro computador, execute novamente os cadastros do roteiro.
+Um banco PostgreSQL novo começa com os **60 berços**, os catálogos e a programação inicial dos três módulos. Os cadastros feitos neste computador de desenvolvimento **não são enviados automaticamente pelo GitHub**.
 
-Os dados gravados ficam no volume PostgreSQL. Fechar o aplicativo, parar o backend ou reiniciar o computador não os apaga. Para parar o ambiente:
+**A gravação de hoje é somente do segundo integrante: TS-07 a TS-12.** A gravação já feita do primeiro integrante será mantida. Use o backend atualizado para executar o TC-11.01 com a correção da edição da Doca 181.
 
-```sh
-docker compose down
-```
-
-Mantenha o volume para continuar a mesma gravação. **Não use `docker compose down -v`**, pois essa opção apaga o banco do ambiente Docker.
+No mesmo computador e no mesmo banco, os cadastros anteriores continuam disponíveis. Em outro computador com banco novo, prepare os cadastros de que a parte do segundo integrante depende, conforme o roteiro, antes de filmar. Essa preparação não exige regravar o vídeo do primeiro integrante. Para continuar com os mesmos dados, mantenha o banco usado na gravação; baixar os fontes não transfere esses dados.
 
 Na nova gravação, use consistentemente o código escolhido: o roteiro usa SV-99; na execução anterior foi usado **SV-100** em alguns cadastros. A atracação de **MV Roteiro Santos** fica no **SV-98**. Antes de cadastrar, confira se o código já existe para não confundir um ensaio anterior com o teste de duplicidade.
 
@@ -101,18 +149,20 @@ O log real de requisições e respostas fica no computador em:
 LineupBackend/logs/http_requests.log
 ```
 
-Abra-o no Mousepad, Bloco de Notas ou editor de sua preferência. No Docker também é possível consultar:
-
-```sh
-docker compose exec api sh -c "tail -n 120 /app/logs/http_requests.log"
-```
+Abra-o no Mousepad, Bloco de Notas ou editor de sua preferência. O caminho é relativo à pasta do projeto; inicie o Maven dentro de `LineupBackend` para manter esse local de logs.
 
 Cada chamada registra método, caminho, JSON, status e `X-Request-Id`. A linha `METRICAS_HTTP` separa processamento, escrita de auditoria e envio. Essas durações não medem a renderização da tela do Android.
 
-Para conferir a persistência do banco Docker:
+Para conferir a persistência, abra o **Query Tool** do banco `lineup_gravacao` no pgAdmin ou, em outro terminal, conecte-se ao mesmo banco usado pelo backend:
 
 ```sh
-docker compose exec db psql -U lineup -d lineup_gravacao
+psql -h localhost -p 5432 -U postgres -d lineup_gravacao
+```
+
+No ambiente Linux original iniciado pelo script, a conexão é diferente:
+
+```sh
+/usr/lib/postgresql/14/bin/psql -h 127.0.0.1 -p 5545 -U "$(id -un)" -d lineup_gravacao
 ```
 
 No prompt `lineup_gravacao=#`, execute consultas somente de leitura, como:
@@ -146,7 +196,7 @@ LineupBackend/          Spring Boot, JPA, PostgreSQL e testes
 apk/                    APK instalável e hash SHA-256
 arquivosApresentacao/   Roteiro, checklist, casos e consultas
 scripts/                Diagnóstico com dados descartáveis
-compose.yaml            Ambiente portátil de backend + PostgreSQL
+compose.yaml            Opção adicional de execução com Docker
 ```
 
 Para editar ou compilar o Android, abra **LineupApp** no Android Studio, use **JDK 17** para o Gradle e instale o **Android SDK 34**. O wrapper Gradle acompanha os fontes.
@@ -167,31 +217,11 @@ cd LineupApp
 
 O APK compilado fica em `LineupApp/app/build/outputs/apk/debug/app-debug.apk`. O backend usa **Java 25**; o JDK 17 acima é o do build Android, não o do servidor.
 
-## Backend sem Docker (alternativa)
+## Docker (opcional)
 
-Instale **JDK 25**, **Maven 3.9+** e **PostgreSQL 14+**. Confira `java -version` e `mvn -version`; crie um banco vazio chamado `lineup_gravacao`. Não é necessário importar manualmente o SQL: a aplicação faz a carga inicial se o banco estiver vazio.
+Os arquivos `compose.yaml` e `LineupBackend/Dockerfile` continuam disponíveis para quem preferir essa alternativa. Com Docker e Compose instalados, `docker compose up -d --build` na raiz inicia API e banco; `docker compose down` encerra os containers preservando o volume. A opção `down -v` apaga os dados desse ambiente.
 
-No PowerShell, substitua a senha pela senha do PostgreSQL desse computador:
-
-```powershell
-$env:SPRING_DATASOURCE_URL="jdbc:postgresql://localhost:5432/lineup_gravacao"
-$env:SPRING_DATASOURCE_USERNAME="postgres"
-$env:SPRING_DATASOURCE_PASSWORD="SUA_SENHA"
-cd LineupBackend
-mvn spring-boot:run
-```
-
-No Linux/macOS:
-
-```sh
-export SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5432/lineup_gravacao'
-export SPRING_DATASOURCE_USERNAME='postgres'
-export SPRING_DATASOURCE_PASSWORD='SUA_SENHA'
-cd LineupBackend
-mvn spring-boot:run
-```
-
-A porta do PostgreSQL deve ser a da instalação local. O arquivo `application.properties` preserva a configuração antiga em 5433; as variáveis acima a substituem. Os scripts `iniciar_gravacao.sh` / `parar_gravacao.sh` são auxiliares do ambiente Linux original, com configuração própria em 5545; não são necessários para usar Docker.
+O PostgreSQL do Docker é separado do PostgreSQL instalado no computador e do banco do script original. Para esta gravação sem Docker, siga o procedimento principal deste README.
 
 ## Correções e validação
 
@@ -206,6 +236,4 @@ mvn test "-Dspring.datasource.url=jdbc:h2:mem:n3;DB_CLOSE_DELAY=-1" -Dspring.dat
 
 Os testes Android de integração só são ativados com `LINEUP_INTEGRATION_URL` e devem apontar para um backend/banco de teste, pois criam registros descartáveis. Testes automatizados não substituem a execução visual dos 46 casos no aparelho.
 
-As capturas antigas não corrigem uma falha que apareceu no vídeo. Regrave o **TC-11.01 (edição da Doca 181)** com o backend atualizado antes de considerar esse caso aprovado.
-
-Referências do ambiente: [Docker Compose](https://docs.docker.com/compose/gettingstarted/), imagens oficiais [Maven](https://hub.docker.com/_/maven), [Eclipse Temurin](https://hub.docker.com/_/eclipse-temurin) e [PostgreSQL](https://hub.docker.com/_/postgres).
+Na parte do **segundo integrante**, execute e grave o **TC-11.01 (edição da Doca 181)** com o backend atualizado. Esta correção não exige regravar a parte do primeiro integrante.
