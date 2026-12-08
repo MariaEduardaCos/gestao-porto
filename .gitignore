@@ -1,7 +1,20 @@
-.gradle/
-.kotlin/
-**/build/
-local.properties
+# Dados e configurações desta máquina não fazem parte da entrega.
+.runtime/
+tmp/
+.codex/
+.codex-attachments/
+.agents/
+.aws/
+.env
 .idea/
+**/.gradle/
+**/.kotlin/
+**/build/
+**/target/
+**/logs/
+**/local.properties
+*.log
 *.iml
-apk/
+*.dump
+*.backup
+.DS_Store

@@ -1,0 +1,35 @@
+name: lineup-n3
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lineup_gravacao
+      POSTGRES_USER: lineup
+      POSTGRES_PASSWORD: ${LINEUP_DB_PASSWORD:-lineup_n3_demo}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lineup -d lineup_gravacao"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./LineupBackend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/lineup_gravacao
+      SPRING_DATASOURCE_USERNAME: lineup
+      SPRING_DATASOURCE_PASSWORD: ${LINEUP_DB_PASSWORD:-lineup_n3_demo}
+      LOGGING_HTTP_DIR: /app/logs
+    ports:
+      - "${LINEUP_API_PORT:-8080}:8080"
+    volumes:
+      - ./LineupBackend/logs:/app/logs
+    restart: unless-stopped
+volumes:
+  postgres_data:

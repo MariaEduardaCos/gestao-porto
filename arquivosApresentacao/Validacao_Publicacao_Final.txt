@@ -1,0 +1,22 @@
+VALIDAÇÃO DA PUBLICAÇÃO FINAL — 08/12/2026
+
+Backend: 9 testes de integração aprovados, sem falhas, erros ou testes ignorados.
+Inclui regressão da edição da Doca 181 com sessão JPA fechada.
+Antes da correção: HTTP 500, HttpMessageNotWritableException ao serializar trucks.
+Depois: HTTP 200 com DTO materializado dentro da transação.
+
+Docker: imagem compilada a partir do Dockerfile e execução com PostgreSQL 16.
+Validação em projeto/volume isolados, API na porta 18081.
+Banco inicial: 180 docas e 3484 agendamentos rodoviários.
+Doca descartável 181: POST 201; PUT 200; GET 200; DELETE 204.
+Texto com acentos e agendamento associado preservados após a edição.
+Cadastro descartável de navio permaneceu após docker compose down / up -d.
+Registros e volume de validação removidos ao final.
+Os dados usados na gravação original não foram modificados por esses testes.
+
+APK: Android 1.2, versionCode 3, Android mínimo 9 (API 28).
+Arquivo: apk/LineupApp-N3-final.apk.
+SHA-256: 2b64c92685c9d049dcd8d267fe2a9153e5e9f766f61f00343c0c31f02de6f6af
+A correção da Doca 181 é do backend: não exige alteração do APK 1.2.
+Não houve nova execução dos 46 casos no aparelho nesta publicação.
+É necessário regravar o TC-11.01 com o backend corrigido.

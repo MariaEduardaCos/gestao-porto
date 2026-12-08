@@ -1,0 +1,1479 @@
+============================================================================
+PÁGINA 1 | PREPARAÇÃO | COMPUTADOR + CELULAR
+Como ler sem perder tempo
+
+ORIENTAÇÃO - NÃO LEIA
+Roteiro direto: 46 casos obrigatórios, 23 para cada integrante. Um caso por página. Use o computador para ler e o celular para executar e gravar.
+
+FAÇA NA TELA - NÃO LEIA
+1. FALE: leia somente a caixa azul de cada caso. Ela já identifica a suíte e o teste.
+2. FAÇA / DADOS / CONFIRA: não leia. Execute e mostre o resultado. Não explique cada campo em voz alta.
+3. Não precisa ler uma segunda fala de aprovação. Mostre a confirmação ou o erro esperado e passe ao caso seguinte.
+4. Nos cadastros, role a janela para ver os campos e Salvar. No Lineup, confirme com Confirmar Atracação.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Não avance se o resultado for diferente do esperado. Grave novamente o caso depois de corrigir; preserve na edição a identificação, a ação e o resultado.
+
+ORIENTAÇÃO - NÃO LEIA
+TEMPO: os documentos fornecidos não definem duração máxima. Reserve cerca de 40 a 55 minutos no total como estimativa de planejamento, não como limite do professor. O tempo real depende do preenchimento e da resposta da API.
+
+ORIENTAÇÃO - NÃO LEIA
+Você pode retirar esperas e procura de menus da edição. Preserve a execução dos 46 casos, os envios, as validações e os resultados. Não substitua ações por falas. O plano de testes admite vídeo editado com identificação dos casos.
+
+============================================================================
+PÁGINA 2 | PREPARAÇÃO | COMPUTADOR + CELULAR
+Prepare a gravação por Wi-Fi
+
+FAÇA NA TELA - NÃO LEIA
+1. NO COMPUTADOR: deixe este PDF aberto para leitura e mantenha o backend em execução.
+2. NO CELULAR: instale o APK fornecido, abra o aplicativo e use a gravação de tela com áudio. Leia o roteiro no computador ou em outro aparelho.
+3. NO CELULAR: abra o APK extraído de LineupApp-N3-gravacao-APK.zip para instalar. Faça a instalação antes de iniciar o vídeo.
+4. CONECTE os dois aparelhos à mesma rede Wi-Fi. Silencie notificações e confira a carga da bateria.
+5. ANTES DO VÍDEO: ensaie a abertura e confirme que o áudio e o texto da tela ficam nítidos.
+
+DADOS - NÃO LEIA
+URL no aplicativo: http://192.168.1.118:8080
+Onde preencher: Menu lateral > Configurações > endereço REST
+Botão: Salvar e Testar Conexão
+Modo Dados Mocados: Desligado
+Resultado para começar: HTTP 200 / conexão estabelecida e API online
+
+ORIENTAÇÃO - NÃO LEIA
+Esse é o IP conferido do computador nesta rede. Se a rede ou o endereço mudar, atualize a URL. No celular, preencha o endereço completo acima. A conexão desta receita é pela rede Wi-Fi.
+
+FAÇA NA TELA - NÃO LEIA
+1. SE PRECISAR INICIAR O BACKEND: no computador, abra a pasta /home/duda/Documentos/GitHub/gerenciarPorto e execute bash iniciar_gravacao.sh.
+2. CONFIRA OS DADOS ANTES DO ENSAIO: nessa pasta, execute python3 arquivosApresentacao/verificar_cenario_gravacao.py. O comando deve terminar com zero itens para rever.
+
+ORIENTAÇÃO - NÃO LEIA
+Antes de gravar, feche no computador os programas que não estiver usando. Prefira o gravador do celular. Lentidão no computador pode atrasar a API e causar timeout.
+
+============================================================================
+PÁGINA 3 | PREPARAÇÃO | COMPUTADOR + CELULAR
+Como gravar em dispositivos separados
+
+FAÇA NA TELA - NÃO LEIA
+1. ETAPA 1 - CELULAR: grave a tela do aplicativo e sua voz nos testes TS-01 até TC-12.02.
+2. ETAPA 2 - COMPUTADOR: em TC-12.03, grave a janela do terminal com os logs do backend. Identifique novamente o código do caso na narração.
+3. ETAPA 3 - CELULAR: em TC-12.04, volte à gravação do celular, feche e reabra o aplicativo e confira os registros.
+4. ETAPA 4 - COMPUTADOR: grave as consultas SQL de TC-12.04. Depois una os trechos na ordem deste roteiro.
+5. DURANTE A TROCA DE GRAVAÇÃO: deixe o backend ligado e preserve os dados. Você pode pausar a gravação entre os casos; mostre a ação e o resultado de cada um.
+
+CONFIRA E MOSTRE - NÃO LEIA
+A gravação precisa mostrar a tela do aplicativo com nitidez. No trecho de computador, capture a janela dos logs/consultas, mantendo este roteiro fora da área capturada.
+
+ORIENTAÇÃO - NÃO LEIA
+A execução visual dos 46 casos deve ser feita por vocês. Os testes automatizados anteriores não substituem essa demonstração. Na troca de integrante, mantenham a mesma base do backend.
+
+ORIENTAÇÃO - NÃO LEIA
+SE JÁ GRAVOU ATÉ TC-03.04: aproveite os trechos corretos. Regrave TC-02.04 mantendo uma atracação no SV-99 até excluí-lo pela Gestão de Berços. Regrave TC-03.04 após recriar MV Santos Test com os dados de TC-03.02. Não apague nem reinicie o banco para recomeçar.
+
+============================================================================
+PÁGINA 4 | INTEGRANTE 1 | CELULAR
+INÍCIO DO INTEGRANTE 1
+
+FALE EM VOZ ALTA
+Sou o primeiro integrante. Vou demonstrar as suítes TS-01 a TS-06 com o backend conectado.
+
+FAÇA NA TELA - NÃO LEIA
+1. INICIE A GRAVAÇÃO DE TELA DO CELULAR, com áudio.
+2. Abra Configurações no aplicativo e mostre os dados abaixo.
+3. Toque Salvar e Testar Conexão; deixe Modo Dados Mocados desligado e atualize.
+
+DADOS - NÃO LEIA
+Endereço REST: http://192.168.1.118:8080
+Modo Dados Mocados: Desligado
+Tábua que será usada: Novembro / 2026
+
+CONFIRA E MOSTRE - NÃO LEIA
+Conexão estabelecida / HTTP 200 e indicador online. Selecione Novembro / 2026 em Marés e volte ao Lineup. A lista inicial deve conter 60 berços.
+
+ORIENTAÇÃO - NÃO LEIA
+Sua parte vai de TS-01 a TS-06. São 23 casos. Em cada página, fale o código do caso antes de tocar nos controles do teste.
+
+============================================================================
+PÁGINA 5 | INTEGRANTE 1 | CELULAR | TC-01.01
+Abrir o Lineup e mostrar os indicadores
+
+FALE EM VOZ ALTA
+TS-01, TC-01.01. Vou mostrar os berços, os indicadores e as cores das atracações.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios
+
+DADOS - NÃO LEIA
+Busca: Vazia
+Perfis: Todos
+Quantidade por página: 5
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre os indicadores Berços, Navios, Carga Total e Ocupação.
+2. Mostre a legenda e alguns blocos vermelhos, laranja e verdes.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Contador inicial 60/60 e indicadores preenchidos com dados da API.
+
+============================================================================
+PÁGINA 6 | INTEGRANTE 1 | CELULAR | TC-01.02
+Filtrar contêineres e buscar um berço
+
+FALE EM VOZ ALTA
+TS-01, TC-01.02. Vou combinar o perfil de contêineres com a busca por um berço.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios
+
+DADOS - NÃO LEIA
+Perfil selecionado: Somente Contêineres
+Texto da busca: CT-01
+
+FAÇA NA TELA - NÃO LEIA
+1. Deixe somente o perfil Contêineres selecionado.
+2. Digite CT-01 na busca. Mostre o resultado.
+3. Apague a busca, mantendo o perfil Contêineres.
+
+CONFIRA E MOSTRE - NÃO LEIA
+CT-01 é o Berço 15 - BTP 1. Com a busca vazia, o perfil contém dez berços na carga inicial.
+
+============================================================================
+PÁGINA 7 | INTEGRANTE 1 | CELULAR | TC-01.03
+Rolar a primeira página
+
+FALE EM VOZ ALTA
+TS-01, TC-01.03. Vou percorrer os berços da primeira página.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios
+
+DADOS - NÃO LEIA
+Perfis: Todos
+Busca: Vazia
+Página: 1
+Quantidade: 5
+
+FAÇA NA TELA - NÃO LEIA
+1. Restaure todos os perfis e volte à página 1.
+2. Role até o quinto card.
+3. Mostre as timelines e os controles de paginação.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os cinco berços do lote aparecem sem corte, com paginação acessível.
+
+============================================================================
+PÁGINA 8 | INTEGRANTE 1 | CELULAR | TC-01.04
+Trocar de página e alterar a quantidade
+
+FALE EM VOZ ALTA
+TS-01, TC-01.04. Vou mudar de página e depois aumentar a quantidade de berços exibidos.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios
+
+DADOS - NÃO LEIA
+Primeira mudança: Página 1 para 2
+Segunda mudança: Página 2 para 3
+Quantidade para testar: 10
+Quantidade ao terminar: 5
+
+FAÇA NA TELA - NÃO LEIA
+1. Toque Próxima e mostre página 2. Toque novamente e mostre página 3.
+2. Em Quantidade, selecione 10 e role para conferir o lote.
+3. Antes de continuar, restaure 5.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os lotes e o contador mudam. Ao selecionar 10, a tela volta à primeira página com dez cards.
+
+============================================================================
+PÁGINA 9 | INTEGRANTE 1 | CELULAR | TC-02.01
+Cadastrar o berço SV-99
+
+FALE EM VOZ ALTA
+TS-02, TC-02.01. Vou cadastrar um novo berço e conferir sua inclusão no Lineup.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Gestão de Berços > Novo +
+
+DADOS - NÃO LEIA
+Código: SV-99
+Nome: Berço 61 - Saboó Sul
+Setor: Saboó Sul
+Calado máximo (m): 14.5m
+Perfil: Granéis Sólidos Vegetais
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha os campos da tabela. Perfil é um botão de seleção; os demais são de digitação. Toque Salvar.
+2. Busque SV-99 nesta tela e depois no Lineup. Mostre que foi incluído.
+
+CONFIRA E MOSTRE - NÃO LEIA
+SV-99 aparece nas duas telas. A contagem total passa de 60 para 61.
+
+============================================================================
+PÁGINA 10 | INTEGRANTE 1 | CELULAR | TC-02.02
+Tentar repetir o código do berço
+
+FALE EM VOZ ALTA
+TS-02, TC-02.02. Vou tentar cadastrar novamente o código SV-99.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Gestão de Berços > Novo +
+
+DADOS - NÃO LEIA
+Código: SV-99
+Nome: Berço 61 - Saboó Sul
+Setor: Saboó Sul
+Calado máximo (m): 14.5m
+Perfil: Granéis Sólidos Vegetais
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha um NOVO cadastro com os mesmos dados. Não edite o registro existente.
+2. Toque Salvar e mantenha a mensagem visível.
+3. Cancele o formulário e busque SV-99.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Mensagem de código já cadastrado e somente um SV-99. O POST duplicado deverá aparecer com HTTP 400 nos logs finais.
+
+============================================================================
+PÁGINA 11 | INTEGRANTE 1 | CELULAR | TC-02.03
+Editar o calado do SV-99
+
+FALE EM VOZ ALTA
+TS-02, TC-02.03. Vou alterar o calado e conferir a atualização no Lineup.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Gestão de Berços > buscar SV-99 > Editar
+
+DADOS - NÃO LEIA
+Registro: SV-99
+Calado máximo (m): 15.0m
+
+FAÇA NA TELA - NÃO LEIA
+1. No cartão SV-99, toque no lápis. Digite 15.0m em Calado máximo (m) e toque Salvar.
+2. Volte ao Lineup, busque SV-99 e mostre o calado.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O card mostra o calado atualizado para 15.0m.
+
+============================================================================
+PÁGINA 12 | INTEGRANTE 1 | CELULAR | TC-02.04
+Excluir o berço com sua atracação
+
+FALE EM VOZ ALTA
+TS-02, TC-02.04. Vou preparar uma atracação no berço de teste e depois conferir a exclusão em cascata.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios > buscar SV-99 > Atracar Navio
+
+DADOS - NÃO LEIA
+Berço Operacional - conferir: SV-99
+Embarcação / Navio: MV Teste Cascata
+Descarga: Nenhum (Lastro)
+Embarque: Soja em Grãos (Exportação)
+Volume (Toneladas): 36000
+Prancha: CRG-01 - Soja em Grãos (Exportação) - 36000 t/dia
+Dia de Início (Chegada): 2.0 - ARRASTE a barra
+Fim calculado - só conferir: 3.0
+Status: Programado
+
+FAÇA NA TELA - NÃO LEIA
+1. NO LINEUP: busque SV-99, toque + Atracar Navio e DIGITE MV Teste Cascata.
+2. DIGITE Descarga, Embarque e Volume da tabela. Em Prancha, SELECIONE Soja em Grãos (Exportação) · 36000 t/dia.
+3. ARRASTE Dia de Início (Chegada) até 2.0. Confira fim 3.0 e status Programado. Toque Confirmar Atracação.
+4. SAIA DO LINEUP: menu > PORTOS > Gestão de Berços. Busque SV-99, toque na LIXEIRA do cartão e confirme Excluir.
+5. Busque SV-99 no Lineup e MV Teste Cascata em Programação de Atracações: os dois devem ter desaparecido.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O berço e a atracação foram removidos. A contagem volta a 60.
+
+ORIENTAÇÃO - NÃO LEIA
+EXCLUA PELA GESTÃO DE BERÇOS. A lixeira de Editar Atracação remove só a programação, sem excluir o berço.
+
+============================================================================
+PÁGINA 13 | INTEGRANTE 1 | CELULAR | TC-03.01
+Consultar as cargas portuárias
+
+FALE EM VOZ ALTA
+TS-03, TC-03.01. Vou mostrar o catálogo de cargas e suas taxas de movimentação.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Catálogo de Cargas
+
+DADOS - NÃO LEIA
+Primeiro item: CRG-01 - Soja em Grãos (Exportação) - 36000 t/dia
+Segundo item: CRG-07 - Contêineres Full / Reefer - 2800 mov/dia
+
+FAÇA NA TELA - NÃO LEIA
+1. Localize e mostre os dois itens.
+2. Percorra outros produtos e mostre categoria, sentido e taxa.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O catálogo inicial tem 15 produtos distribuídos nos 11 perfis de carga.
+
+============================================================================
+PÁGINA 14 | INTEGRANTE 1 | CELULAR | TC-03.02
+Cadastrar o navio MV Santos Test
+
+FALE EM VOZ ALTA
+TS-03, TC-03.02. Vou cadastrar um navio com o código no formato IMO.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Catálogo de Navios > Novo +
+
+DADOS - NÃO LEIA
+IMO-xxxxxxx: IMO-9899001
+Nome: MV Santos Test
+Classe: Panamax
+Calado máximo (m): 14.2m
+Tonelagem padrão (t): 68500
+Produto habitual de descarga: Trigo Importação
+Produto habitual de carga: Soja em Grãos (Exportação)
+
+FAÇA NA TELA - NÃO LEIA
+1. Toque Novo +. DIGITE todos os valores da tabela: nesta tela, classe e produtos também são texto livre.
+2. Toque Salvar e mostre MV Santos Test no catálogo.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O navio foi incluído com IMO-9899001 e os dados preenchidos.
+
+============================================================================
+PÁGINA 15 | INTEGRANTE 1 | CELULAR | TC-03.03
+Testar IMO vazio e fora do formato
+
+FALE EM VOZ ALTA
+TS-03, TC-03.03. Vou demonstrar a validação do código IMO.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Catálogo de Navios > Novo +
+
+DADOS - NÃO LEIA
+Nome: Navio Invalido
+Classe: Panamax
+Calado máximo (m): 14.2m
+Tonelagem padrão (t): 68500
+IMO no primeiro teste: Deixe vazio
+IMO no segundo teste: IMO-123
+
+FAÇA NA TELA - NÃO LEIA
+1. No novo cadastro, preencha os campos válidos da tabela. Deixe IMO-xxxxxxx vazio e mostre o aviso e Salvar desabilitado.
+2. No mesmo campo, digite IMO-123 e mostre a validação. Toque Cancelar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Mensagem com o formato esperado e botão Salvar bloqueado nos dois testes.
+
+============================================================================
+PÁGINA 16 | INTEGRANTE 1 | CELULAR | TC-03.04
+Buscar e excluir o navio de teste
+
+FALE EM VOZ ALTA
+TS-03, TC-03.04. Vou localizar o navio cadastrado e excluir seu registro.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Catálogo de Navios
+
+DADOS - NÃO LEIA
+Busca: MV Santos Test
+IMO para confirmar: IMO-9899001
+
+FAÇA NA TELA - NÃO LEIA
+1. Na busca do Catálogo de Navios, DIGITE MV Santos Test.
+2. No cartão encontrado, toque na LIXEIRA. No diálogo, confirme Excluir uma vez.
+3. Mostre que a busca ficou sem o navio. Se houver demora, toque a seta circular (Atualizar dados), no alto da tela, e confira antes de repetir a exclusão.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O navio de teste não aparece mais na lista.
+
+ORIENTAÇÃO - NÃO LEIA
+Seu log anterior registrou DELETE 204 em 39,8 s: o servidor excluiu o navio. Para regravar este caso, cadastre MV Santos Test novamente com os dados de TC-03.02; depois grave a busca e a exclusão. Não use o Lineup para excluir o cadastro.
+
+============================================================================
+PÁGINA 17 | INTEGRANTE 1 | CELULAR | PREPARAÇÃO EXTRA
+Preparar SV-98 para os próximos testes
+
+ORIENTAÇÃO - NÃO LEIA
+PREPARAÇÃO - SEM FALA. Execute entre os casos. Pode retirar somente este trecho extra da edição, preservando os casos obrigatórios.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Gestão de Berços > Novo +.
+
+DADOS - NÃO LEIA
+Código: SV-98
+Nome: Berço Roteiro Santos
+Setor: Saboó Sul
+Calado máximo (m): 15.0m
+Perfil: Granéis Sólidos Vegetais
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve e confirme o cadastro. Mantenha esse berço até o teste final de persistência.
+
+ORIENTAÇÃO - NÃO LEIA
+Esta é uma preparação entre TS-03 e TS-04. Não é um novo caso de teste do professor.
+
+============================================================================
+PÁGINA 18 | INTEGRANTE 1 | CELULAR | PREPARAÇÃO EXTRA
+Preparar SV-97 para os próximos testes
+
+ORIENTAÇÃO - NÃO LEIA
+PREPARAÇÃO - SEM FALA. Execute entre os casos. Pode retirar somente este trecho extra da edição, preservando os casos obrigatórios.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Gestão de Berços > Novo +.
+
+DADOS - NÃO LEIA
+Código: SV-97
+Nome: Berço Teste Mare
+Setor: Saboó Sul
+Calado máximo (m): 15.0m
+Perfil: Granéis Sólidos Vegetais
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve e confirme o cadastro. Mantenha esse berço até o teste final de persistência.
+
+ORIENTAÇÃO - NÃO LEIA
+Esta é uma preparação entre TS-03 e TS-04. Não é um novo caso de teste do professor.
+
+============================================================================
+PÁGINA 19 | INTEGRANTE 1 | CELULAR | PREPARAÇÃO EXTRA
+Preparar o navio dos testes de atracação
+
+ORIENTAÇÃO - NÃO LEIA
+PREPARAÇÃO - SEM FALA. Execute entre os casos. Pode retirar somente este trecho extra da edição, preservando os casos obrigatórios.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Catálogo de Navios > Novo +.
+
+DADOS - NÃO LEIA
+IMO-xxxxxxx: IMO-9899002
+Nome: MV Roteiro Santos
+Classe: Panamax
+Calado máximo (m): 14.2m
+Tonelagem padrão (t): 72000
+Produto habitual de descarga: Nenhum (Lastro)
+Produto habitual de carga: Soja em Grãos (Exportação)
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve e mantenha esse navio no cadastro. Continue em TS-04.
+
+============================================================================
+PÁGINA 20 | INTEGRANTE 1 | CELULAR | TC-04.01
+Mostrar a tábua e suas medições
+
+FALE EM VOZ ALTA
+TS-04, TC-04.01. Vou conferir as medições, os indicadores e o gráfico mensal de marés.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Tábuas de Marés
+
+DADOS - NÃO LEIA
+Tábua: Novembro / 2026
+Primeiro dia: 01
+Último dia para mostrar: 30
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre os quatro indicadores e a curva do mês.
+2. No Dia 01, role pelas leituras de 00:00, 00:30 e 23:30.
+3. Selecione Dia 30 para mostrar que a tábua cobre o mês.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Total de 1440 medições; 48 por dia; horários de 30 em 30 minutos e dias críticos destacados.
+
+============================================================================
+PÁGINA 21 | INTEGRANTE 1 | CELULAR | TC-04.02
+Filtrar o Dia 01 às 08:30
+
+FALE EM VOZ ALTA
+TS-04, TC-04.02. Vou consultar uma medição específica da tábua.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Tábuas de Marés
+
+DADOS - NÃO LEIA
+Tábua: Novembro / 2026
+Dia: 01
+Campo Horário: 08:30
+
+FAÇA NA TELA - NÃO LEIA
+1. Selecione Dia 01 e digite 08:30 no campo de horário.
+2. Mostre a única linha encontrada.
+3. Ao terminar, apague o horário da busca.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Dia 01, 08:30, altura 1.49m e classificação ALTA, na tábua original.
+
+============================================================================
+PÁGINA 22 | INTEGRANTE 1 | CELULAR | TC-04.03
+Alterar a condição do Dia 05
+
+FALE EM VOZ ALTA
+TS-04, TC-04.03. Vou alterar a condição de um dia e conferir o reflexo no Lineup.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Tábuas de Marés
+
+DADOS - NÃO LEIA
+Tábua: Novembro / 2026
+Dia: 05
+Condição para testar: BAIXA - Bloqueado
+Condição ao terminar: ALTA - Liberado
+
+FAÇA NA TELA - NÃO LEIA
+1. Selecione Dia 05, escolha BAIXA e toque Aplicar.
+2. Vá ao Lineup e mostre a marcação BAIXA na coluna 05.
+3. Volte a Marés, escolha Dia 05 e ALTA, e toque Aplicar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O Lineup refletiu a mudança. Antes de seguir, Dia 05 precisa estar novamente em ALTA.
+
+============================================================================
+PÁGINA 23 | INTEGRANTE 1 | CELULAR | TC-05.01
+Cadastrar atracação com cálculo de duração
+
+FALE EM VOZ ALTA
+TS-05, TC-05.01. Vou programar uma atracação e demonstrar o cálculo da duração.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios > buscar SV-98 > Atracar Navio
+
+DADOS - NÃO LEIA
+Berço Operacional - conferir: SV-98
+Embarcação / Navio: MV Roteiro Santos
+Descarga: Nenhum (Lastro)
+Embarque: Soja em Grãos (Exportação)
+Volume (Toneladas): 72000
+Prancha: CRG-01 - Soja em Grãos (Exportação) - 36000 t/dia
+Dia de Início (Chegada): 2.0 - ARRASTE a barra
+Fim calculado - só conferir: 4.0
+Status: Programado
+
+FAÇA NA TELA - NÃO LEIA
+1. Em Embarcação / Navio, DIGITE MV Roteiro Santos. Toque a SETA à direita e SELECIONE esse nome no catálogo.
+2. Confira Descarga, Embarque e Volume (Toneladas) da tabela. Os produtos são TEXTO, não listas.
+3. SELECIONE a Prancha Soja em Grãos (Exportação) · 36000 t/dia. Ajuste Dia de Início (Chegada) pela BARRA; o fim é calculado automaticamente.
+4. Confira início 2.0 e fim calculado 4.0. Toque Confirmar Atracação e mostre o bloco no SV-98.
+
+CONFIRA E MOSTRE - NÃO LEIA
+72000 dividido por 36000 resulta em dois dias. A janela é 2.0 a 4.0.
+
+============================================================================
+PÁGINA 24 | INTEGRANTE 1 | CELULAR | TC-05.02
+Tentar sobrepor outra atracação
+
+FALE EM VOZ ALTA
+TS-05, TC-05.02. Vou tentar colocar outro navio no mesmo berço e período.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios > SV-98 > nova atracação
+
+DADOS - NÃO LEIA
+Berço Operacional - conferir: SV-98
+Embarcação / Navio: MV Ocean Pioneer
+Descarga: Nenhum (Lastro)
+Embarque: Soja em Grãos (Exportação)
+Volume (Toneladas): 72000
+Prancha: CRG-01 - Soja em Grãos (Exportação) - 36000 t/dia
+Dia de Início (Chegada): 2.0 - ARRASTE a barra
+Fim calculado - só conferir: 4.0
+Status: Programado
+
+FAÇA NA TELA - NÃO LEIA
+1. Em Embarcação / Navio, DIGITE MV Ocean Pioneer. Toque a SETA à direita e SELECIONE esse nome no catálogo.
+2. Confira Descarga, Embarque e Volume (Toneladas) da tabela. Os produtos são TEXTO, não listas.
+3. SELECIONE a Prancha Soja em Grãos (Exportação) · 36000 t/dia. Ajuste Dia de Início (Chegada) pela BARRA; o fim é calculado automaticamente.
+4. Use início 2.0 e fim calculado 4.0. Mostre o aviso de conflito e Confirmar Atracação bloqueado. Toque Cancelar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+RN001 informa conflito com MV Roteiro Santos. Nenhuma segunda escala é criada.
+
+============================================================================
+PÁGINA 25 | INTEGRANTE 1 | CELULAR | TC-05.03
+Testar bloqueio por maré baixa
+
+FALE EM VOZ ALTA
+TS-05, TC-05.03. Vou tentar atracar um navio de grande calado em um dia de maré baixa.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios > buscar SV-97 > Atracar Navio
+
+DADOS - NÃO LEIA
+Berço Operacional - conferir: SV-97
+Embarcação / Navio: MV Roteiro Santos
+Descarga: Nenhum (Lastro)
+Embarque: Soja em Grãos (Exportação)
+Volume (Toneladas): 72000
+Prancha: CRG-01 - Soja em Grãos (Exportação) - 36000 t/dia
+Dia de Início (Chegada): 11.0 - ARRASTE a barra
+Fim calculado - só conferir: 13.0
+Status: Programado
+
+FAÇA NA TELA - NÃO LEIA
+1. Em Embarcação / Navio, DIGITE MV Roteiro Santos. Toque a SETA à direita e SELECIONE esse nome no catálogo.
+2. Confira Descarga, Embarque e Volume (Toneladas) da tabela. Os produtos são TEXTO, não listas.
+3. SELECIONE a Prancha Soja em Grãos (Exportação) · 36000 t/dia. Ajuste Dia de Início (Chegada) pela BARRA; o fim é calculado automaticamente.
+4. Use o berço vazio SV-97. Arraste o início até 11.0; confira fim 13.0. Mostre o bloqueio por maré e toque Cancelar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+RN002 identifica o Dia 11 como bloqueado e impede o cadastro.
+
+============================================================================
+PÁGINA 26 | INTEGRANTE 1 | CELULAR | TC-05.04
+Conferir a programação geral
+
+FALE EM VOZ ALTA
+TS-05, TC-05.04. Vou conferir a atracação na programação geral.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Programação de Atracações
+
+DADOS - NÃO LEIA
+Busca: MV Roteiro Santos
+Berço esperado: SV-98 - Berço Roteiro Santos
+Janela esperada: 2.0 a 4.0
+Volume esperado: 72000
+Status esperado: Programado
+
+FAÇA NA TELA - NÃO LEIA
+1. Busque o navio.
+2. Mostre berço, início, fim, volume, carga e status.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os dados são os mesmos mostrados no Lineup.
+
+============================================================================
+PÁGINA 27 | INTEGRANTE 1 | CELULAR | COMPLEMENTO DE TS-05
+Mover a atracação e restaurar a janela
+
+FALE EM VOZ ALTA
+Vou mover a atracação e restaurar a janela original.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: PORTOS > Lineup de Navios > SV-98. Arraste o bloco de MV Roteiro Santos um dia para a direita. Toque no bloco para conferir o período.
+
+DADOS - NÃO LEIA
+Navio: MV Roteiro Santos
+Berço: SV-98
+Janela após mover: 3.0 a 5.0
+Janela a restaurar: 2.0 a 4.0
+Volume a manter: 72000
+
+FAÇA NA TELA - NÃO LEIA
+1. Após mostrar o movimento, toque no bloco: arraste o início até 2.0, digite 4.0 em Dia final e toque Salvar Alterações.
+2. Os logs dessa operação serão mostrados pelo segundo integrante em TC-12.03: PATCH da janela e PUT da restauração.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Deixe a atracação novamente em 2.0-4.0 antes de continuar.
+
+============================================================================
+PÁGINA 28 | INTEGRANTE 1 | CELULAR | TC-06.01
+Apresentar o mapa da Pera
+
+FALE EM VOZ ALTA
+TS-06, TC-06.01. Vou mostrar a topologia da Pera Ferroviária e seus acessos.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Pera Ferroviária & Ramais (FIPS)
+
+DADOS - NÃO LEIA
+Data: 04/11/2026
+Hora: 10
+
+FAÇA NA TELA - NÃO LEIA
+1. Informe a data, toque Consultar e selecione 10h.
+2. Mostre os eixos MRS e Rumo, o anel, as setas de sentido, os ramais e a legenda.
+3. Role para mostrar as sete entradas de ramais e pátios.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Mapa, conexões e composição do horário consultado aparecem na tela.
+
+============================================================================
+PÁGINA 29 | INTEGRANTE 1 | CELULAR | TC-06.02
+Abrir informações de um ramal no mapa
+
+FALE EM VOZ ALTA
+TS-06, TC-06.02. Vou tocar o ramal da Moega T39 para consultar suas informações.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Pera Ferroviária & Ramais (FIPS) > mapa
+
+DADOS - NÃO LEIA
+Nó ou etiqueta: RAMAL-01 (AMV-12)
+Terminal esperado: Moega Subterrânea T39
+Capacidade esperada: 420 vagões/dia
+
+FAÇA NA TELA - NÃO LEIA
+1. Toque diretamente no nó ou na etiqueta RAMAL-01.
+2. Mostre o popup com terminal, carga, capacidade e estado da chave.
+3. Toque Fechar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O popup corresponde ao ramal selecionado.
+
+============================================================================
+PÁGINA 30 | INTEGRANTE 1 | CELULAR | TC-06.03
+Consultar a Pera às 10h
+
+FALE EM VOZ ALTA
+TS-06, TC-06.03. Vou consultar qual composição ocupa a Pera em quatro de novembro às dez horas.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Pera Ferroviária & Ramais (FIPS)
+
+DADOS - NÃO LEIA
+Data: 04/11/2026
+Hora: 10
+Trem esperado: RUMO-GO-0403
+Carga esperada: Milho Exportação
+Composição esperada: 140 vagões / 2,4 km
+
+FAÇA NA TELA - NÃO LEIA
+1. Informe a data e toque Consultar.
+2. Selecione 10h e mostre a composição ativa e seu cartão na grade.
+
+CONFIRA E MOSTRE - NÃO LEIA
+RUMO-GO-0403 ocupa a janela 08h-12h.
+
+============================================================================
+PÁGINA 31 | INTEGRANTE 1 | CELULAR | TC-06.04
+Percorrer as janelas do dia
+
+FALE EM VOZ ALTA
+TS-06, TC-06.04. Vou mover o controle de horário para mostrar a mudança das composições.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Pera Ferroviária & Ramais (FIPS)
+
+DADOS - NÃO LEIA
+Data: 04/11/2026
+Horas para percorrer: 00, 04, 08, 12, 16, 20 e 23
+Hora ao terminar: 10
+
+FAÇA NA TELA - NÃO LEIA
+1. Mova o slider pelas horas indicadas, com pequenas pausas.
+2. Mostre a mudança do horário, do trem e do cartão destacado.
+3. Volte para 10h.
+
+CONFIRA E MOSTRE - NÃO LEIA
+As seis janelas diárias se alternam com o controle de hora.
+
+============================================================================
+PÁGINA 32 | INTEGRANTE 1 | CELULAR
+FIM DO INTEGRANTE 1
+
+FALE EM VOZ ALTA
+Concluí TS-01 a TS-06. O segundo integrante continuará com os mesmos dados.
+
+FAÇA NA TELA - NÃO LEIA
+1. CONFIRA o estado abaixo e encerre este trecho da gravação. Preserve a mesma base do backend para a segunda parte.
+
+DADOS - NÃO LEIA
+SV-99 e MV Santos Test: Excluídos
+SV-98 e SV-97: Cadastrados
+MV Roteiro Santos: Em SV-98, dias 2.0-4.0, 72000 t
+Tábua: Novembro / 2026; Dia 05 restaurado para ALTA
+Pera: 04/11/2026 às 10h
+
+ORIENTAÇÃO - NÃO LEIA
+O segundo integrante precisa ter acesso ao mesmo backend. Se usar outro celular, configure nele a mesma URL Wi-Fi e deixe os dados mocados desligados.
+
+============================================================================
+PÁGINA 33 | INTEGRANTE 2 | CELULAR
+INÍCIO DO INTEGRANTE 2
+
+FALE EM VOZ ALTA
+Sou o segundo integrante. Vou continuar com as suítes TS-07 a TS-12, usando o mesmo backend.
+
+FAÇA NA TELA - NÃO LEIA
+1. INICIE a gravação de tela do celular com áudio.
+2. Confirme a conexão à mesma rede e ao mesmo backend do primeiro integrante.
+3. Confira se MV Roteiro Santos aparece em Atracações, no berço SV-98. Depois siga para TS-07.
+
+DADOS - NÃO LEIA
+URL do aplicativo: http://192.168.1.118:8080
+Modo Dados Mocados: Desligado
+Sua parte: TS-07 a TS-12 - 23 casos
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os dados da primeira parte continuam acessíveis. Mantenha o computador ligado até o final.
+
+============================================================================
+PÁGINA 34 | INTEGRANTE 2 | CELULAR | TC-07.01
+Alternar a chave AMV
+
+FALE EM VOZ ALTA
+TS-07, TC-07.01. Vou alternar a chave AMV e conferir a mudança no mapa.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Moegas de Descarga & AMVs
+
+DADOS - NÃO LEIA
+Ramal: RAMAL-01 (AMV-12)
+Primeiro estado para testar: Desativado / BYPASS
+Estado ao terminar: Ativado / ABERTA
+
+FAÇA NA TELA - NÃO LEIA
+1. Anote o estado inicial e desative a chave.
+2. Vá à Pera e mostre a indicação do ramal.
+3. Volte a Moegas & AMVs, ative a chave e confirme a mudança.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O estado muda nas telas e fica salvo. Ao terminar, a chave fica ativa, como no cenário inicial.
+
+============================================================================
+PÁGINA 35 | INTEGRANTE 2 | CELULAR | TC-07.02
+Salvar previsão acima da capacidade
+
+FALE EM VOZ ALTA
+TS-07, TC-07.02. Vou informar uma previsão maior que a capacidade da Moega T39.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Moegas de Descarga & AMVs
+
+DADOS - NÃO LEIA
+Ramal: RAMAL-01 (AMV-12)
+Capacidade nominal: 420 vagões/dia
+Previsão a digitar: 500
+Previsão ao terminar: 0
+
+FAÇA NA TELA - NÃO LEIA
+1. Digite 500 na previsão e toque Salvar previsão.
+2. Mostre o alerta amarelo, saia da tela e volte para conferir o valor salvo.
+3. Ao terminar, restaure a previsão para 0 e salve.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Alerta de sobrecarga e previsão 500 preservada ao retornar à tela.
+
+============================================================================
+PÁGINA 36 | INTEGRANTE 2 | CELULAR | TC-07.03
+Interditar e reabrir um eixo
+
+FALE EM VOZ ALTA
+TS-07, TC-07.03. Vou interditar o eixo MRS e conferir a sinalização de contingência.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Eixos Ferroviários & Pátios
+
+DADOS - NÃO LEIA
+Eixo: EIXO-MRS-01
+Ação para testar: Interditar
+Ação ao terminar: Reabrir eixo
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre os seis eixos/pátios e a indicação de 2,4 km / 140 vagões.
+2. No EIXO-MRS-01, toque Interditar. Vá à Pera e mostre o aviso e o eixo vermelho.
+3. Volte a Eixos & Pátios e reabra o eixo.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Interdição, alerta no mapa e posterior retorno ao estado operacional.
+
+============================================================================
+PÁGINA 37 | INTEGRANTE 2 | CELULAR | TC-08.01
+Cadastrar a locomotiva LOC-9999
+
+FALE EM VOZ ALTA
+TS-08, TC-08.01. Vou cadastrar uma nova locomotiva.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Locomotivas e Frotas > Novo +
+
+DADOS - NÃO LEIA
+Código: LOC-9999
+Prefixo: RUMO-TEST-99
+Modelo: Wabtec ES44ACi
+Bitola: 1,60 m (Larga)
+Potência Nominal (HP): 4500
+Operador: Rumo Logística
+Corredor / Eixo: Mairinque-Santos
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha e salve.
+2. Busque LOC-9999 e confira o registro.
+3. Abra o seletor do modal de vagões para mostrar que ela ficou disponível.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Locomotiva cadastrada e disponível para seleção.
+
+============================================================================
+PÁGINA 38 | INTEGRANTE 2 | CELULAR | TC-08.02
+Cadastrar e tentar duplicar um vagão
+
+FALE EM VOZ ALTA
+TS-08, TC-08.02. Vou cadastrar um vagão e depois tentar repetir seu código.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Vagões por Composição > LOC-9999 > + Vagão
+
+DADOS - NÃO LEIA
+Locomotiva: LOC-9999
+Código do Vagão: HPT-9999-001
+Tipo (Hopper HPT / Graneleiro FHT): Hopper HPT
+Mercadoria: Soja em Grãos (Exportação)
+Capacidade (ton): 105.0
+Origem: Terminal Rondonópolis (MT)
+Moega / Terminal de Destino: Moega Subterrânea T39 - Outeirinhos (Santos)
+Logística Reversa de Fertilizantes: Desmarcada
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve HPT-9999-001 e mostre o registro no modal.
+2. Abra + Vagão novamente, digite HPT-9999-001 e repita os mesmos dados desta tabela.
+3. Tente salvar, mostre a mensagem de duplicidade e cancele o segundo cadastro.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O primeiro registro permanece e o segundo é rejeitado por código ABNT já cadastrado.
+
+ORIENTAÇÃO - NÃO LEIA
+Locomotiva é seletor. Os campos do novo vagão, inclusive Tipo, Mercadoria, Origem e Destino, são de DIGITAÇÃO. Role o formulário para ver Salvar.
+
+============================================================================
+PÁGINA 39 | INTEGRANTE 2 | CELULAR | TC-08.03
+Tentar excluir um vagão alocado
+
+FALE EM VOZ ALTA
+TS-08, TC-08.03. Vou tentar excluir um vagão que já está alocado.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Vagões por Composição
+
+DADOS - NÃO LEIA
+Locomotiva: LOC-9042 (RUMO-MT-01)
+Vagão: HPT-9042-001
+
+FAÇA NA TELA - NÃO LEIA
+1. Selecione a locomotiva indicada.
+2. Localize HPT-9042-001 e toque na lixeira.
+3. Mostre a mensagem e confirme que o vagão permanece na lista.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Exclusão bloqueada com orientação para desalocar o vagão primeiro.
+
+============================================================================
+PÁGINA 40 | INTEGRANTE 2 | CELULAR | TC-08.04
+Trocar locomotiva no modal e cadastrar outro vagão
+
+FALE EM VOZ ALTA
+TS-08, TC-08.04. Vou demonstrar a troca de locomotiva no modal e cadastrar outro vagão.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Vagões por Composição
+
+DADOS - NÃO LEIA
+Locomotiva: LOC-9999
+Código do Vagão: HPT-9999-002
+Tipo (Hopper HPT / Graneleiro FHT): Hopper HPT
+Mercadoria: Soja em Grãos (Exportação)
+Capacidade (ton): 105.0
+Origem: Terminal Rondonópolis (MT)
+Moega / Terminal de Destino: Moega Subterrânea T39 - Outeirinhos (Santos)
+Logística Reversa de Fertilizantes: Desmarcada
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre primeiro os vagões da LOC-9042 (RUMO-MT-01). Depois selecione LOC-9999.
+2. Toque + Vagão e preencha os dados desta tabela. Salve.
+3. Feche por Fechar ou Voltar do Android. Reabra o modal e selecione LOC-9999.
+
+CONFIRA E MOSTRE - NÃO LEIA
+A lista muda com a locomotiva e HPT-9999-002 continua cadastrado.
+
+ORIENTAÇÃO - NÃO LEIA
+Locomotiva é seletor. Os campos do novo vagão, inclusive Tipo, Mercadoria, Origem e Destino, são de DIGITAÇÃO. Role o formulário para ver Salvar.
+
+============================================================================
+PÁGINA 41 | INTEGRANTE 2 | CELULAR | PREPARAÇÃO PARA TC-09.01
+Preparar o vagão da posição quatro
+
+ORIENTAÇÃO - NÃO LEIA
+PREPARAÇÃO - SEM FALA. Execute entre os casos. Pode retirar somente este trecho extra da edição, preservando os casos obrigatórios.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Vagões por Composição. Selecione a locomotiva da tabela e toque + Vagão.
+
+DADOS - NÃO LEIA
+Locomotiva: LOC-9042 (RUMO-MT-01)
+Código do Vagão: HPT-9900-010
+Tipo (Hopper HPT / Graneleiro FHT): Hopper HPT
+Mercadoria: Soja em Grãos (Exportação)
+Capacidade (ton): 105.0
+Origem: Terminal Rondonópolis (MT)
+Moega / Terminal de Destino: Moega Subterrânea T39 - Outeirinhos (Santos)
+Logística Reversa de Fertilizantes: Desmarcada
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve o vagão e feche o modal. A posição operacional será criada no próximo caso.
+
+ORIENTAÇÃO - NÃO LEIA
+O cadastro do vagão não cria uma posição automaticamente. Não exclua nenhuma das três alocações originais da LOC-9042.
+
+ORIENTAÇÃO - NÃO LEIA
+Selecione somente a Locomotiva. DIGITE os demais dados do novo vagão; Tipo, Mercadoria e Destino não são listas.
+
+============================================================================
+PÁGINA 42 | INTEGRANTE 2 | CELULAR | TC-09.01
+Alocar o vagão na posição quatro
+
+FALE EM VOZ ALTA
+TS-09, TC-09.01. Vou alocar o vagão cadastrado na quarta posição da composição.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Alocação de Vagões em Trens > Novo +
+
+DADOS - NÃO LEIA
+Posição Cardinal na Composição: 4
+Código do vagão: HPT-9900-010
+Locomotiva: LOC-9042 (RUMO-MT-01)
+Mercadoria: Soja em Grãos (Exportação)
+Peso (t): 105.0
+Moega de Destino: Moega T39
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha e salve.
+2. Busque HPT-9900-010 e mostre sua posição.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Alocação única na posição #004, depois das três iniciais.
+
+============================================================================
+PÁGINA 43 | INTEGRANTE 2 | CELULAR | TC-09.02
+Tentar alocar o vagão em outra locomotiva
+
+FALE EM VOZ ALTA
+TS-09, TC-09.02. Vou tentar usar em outra locomotiva um vagão que pertence à LOC-9042.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Alocação de Vagões em Trens > Novo +
+
+DADOS - NÃO LEIA
+Posição Cardinal na Composição: 3
+Código do vagão: HPT-9042-001
+Locomotiva para tentar: LOC-7710 (MRS-CR-02)
+Mercadoria: Soja em Grãos (Exportação)
+Peso (t): 105.0
+Moega de Destino: Moega T39
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha os dados e tente salvar.
+2. Mostre a mensagem de incompatibilidade. Depois cancele.
+
+CONFIRA E MOSTRE - NÃO LEIA
+RN012 informa que o vagão pertence à LOC-9042 e impede a operação.
+
+============================================================================
+PÁGINA 44 | INTEGRANTE 2 | CELULAR | TC-09.03
+Editar a chegada para 09:30
+
+FALE EM VOZ ALTA
+TS-09, TC-09.03. Vou alterar o horário e o status da chegada ARR-103.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Chegada de Locomotivas > buscar ARR-103 > Editar
+
+DADOS - NÃO LEIA
+Registro: ARR-103 / RUMO-GO-0403
+Data: 04/11/2026
+Início (HH:mm): 09:30
+Fim (HH:mm, até 24:00): 12:00
+Status: Ocupando a Pera (Em Operação)
+Consulta posterior da Pera: 04/11/2026, hora 10
+
+FAÇA NA TELA - NÃO LEIA
+1. Altere início e status. Mantenha os outros dados e salve.
+2. Mostre a janela na lista de Chegadas.
+3. Abra a Pera, consulte a data e a hora indicadas e mostre a mesma composição.
+
+CONFIRA E MOSTRE - NÃO LEIA
+ARR-103 e a Pera mostram a janela 09:30-12:00.
+
+============================================================================
+PÁGINA 45 | INTEGRANTE 2 | CELULAR | TC-09.04
+Cadastrar uma chegada de quatro horas
+
+FALE EM VOZ ALTA
+TS-09, TC-09.04. Vou cadastrar uma nova chegada com uma janela de quatro horas.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: FERROVIA > Chegada de Locomotivas > Novo +
+
+DADOS - NÃO LEIA
+Código da chegada: ARR-107
+Status: Programada
+Prefixo do Trem: RUMO-MT-0507
+Código da Locomotiva: LOC-9999
+Modelo da Locomotiva: Wabtec ES44ACi
+Eixo Tronco (Serra do Mar): Eixo Sul - Rumo (Mairinque-Santos)
+Data: 05/11/2026
+Início (HH:mm) / Fim (HH:mm): 00:00 / 04:00
+Carga: Soja em Grãos
+Vagões: 140
+Tonelagem: 14000
+Moega / Terminal de Destino: Moega Subterrânea T39
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha e salve. Busque ARR-107 na lista.
+2. Na Pera, consulte 05/11/2026 e selecione 1h.
+
+CONFIRA E MOSTRE - NÃO LEIA
+ARR-107 foi salva e RUMO-MT-0507 aparece na grade da Pera.
+
+ORIENTAÇÃO - NÃO LEIA
+Somente Status é seletor. Código da Locomotiva, Modelo, Eixo Tronco e Destino são TEXTO: digite os valores. A data é dd/MM/yyyy.
+
+============================================================================
+PÁGINA 46 | INTEGRANTE 2 | CELULAR | TC-10.01
+Abrir o Gantt mensal
+
+FALE EM VOZ ALTA
+TS-10, TC-10.01. Vou apresentar o Gantt rodoviário e os intervalos de quinze minutos.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas)
+
+DADOS - NÃO LEIA
+Visão: Mês / todas as docas
+Dia para começar: 01
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre o total de 180 docas, a régua e os blocos iniciais.
+2. Toque um bloco, mostre seu horário no editor e cancele.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Horários alinhados a quartos de hora: minutos 00, 15, 30 ou 45.
+
+============================================================================
+PÁGINA 47 | INTEGRANTE 2 | CELULAR | TC-10.02
+Rolar até as docas intermediárias e finais
+
+FALE EM VOZ ALTA
+TS-10, TC-10.02. Vou percorrer a lista de docas mantendo o cabeçalho temporal visível.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas)
+
+DADOS - NÃO LEIA
+Visão: Mês / todas as docas
+Primeiro trecho: Docas 060 a 090
+Segundo trecho: Docas 140 a 180
+
+FAÇA NA TELA - NÃO LEIA
+1. Role até o primeiro trecho e faça uma pausa.
+2. Continue até as docas finais.
+3. Mostre que a régua permanece fixa durante a rolagem.
+
+CONFIRA E MOSTRE - NÃO LEIA
+A lista dá acesso às 180 docas, mantendo alinhamento e cabeçalho.
+
+============================================================================
+PÁGINA 48 | INTEGRANTE 2 | CELULAR | TC-10.03
+Navegar pelos trinta dias
+
+FALE EM VOZ ALTA
+TS-10, TC-10.03. Vou percorrer o eixo temporal do mês.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas)
+
+DADOS - NÃO LEIA
+Visão: Mês / todas as docas
+Atalhos a mostrar: Dia 01, Dia 15 e Dia 30
+
+FAÇA NA TELA - NÃO LEIA
+1. Deslize horizontalmente a grade, mostrando uma transição entre dias.
+2. Use os atalhos indicados para avançar pelo mês.
+3. Mostre o alinhamento da régua com os blocos.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Eixo mensal contínuo de 30 dias, com o mesmo deslocamento no cabeçalho e nas linhas.
+
+============================================================================
+PÁGINA 49 | INTEGRANTE 2 | CELULAR | TC-10.04
+Arrastar um agendamento
+
+FALE EM VOZ ALTA
+TS-10, TC-10.04. Vou mover um agendamento para mostrar o encaixe em quinze minutos.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas) > visão mensal > Dia 30 > Doca 180
+
+DADOS - NÃO LEIA
+Doca: LINHA-180 (Doca 180)
+Dia do mês: 30 - botões + / -
+Caminhão: KLM-7N45 • Frota #108
+Slot inicial: SELECIONE 08:15 (slot 33)
+↓ Descarga (selecionar): RDC-06 - Contêiner Dry 40' (Café)
+↑ Retorno (selecionar): Sem retorno (vazio)
+Slot final - só conferir: 10:00 (slot 40) - não ajuste manualmente
+
+FAÇA NA TELA - NÃO LEIA
+1. Crie esse agendamento TEMPORÁRIO em uma janela livre da Doca 180.
+2. Pressione o centro do bloco, segure e arraste uma divisão para a direita. Solte.
+3. Toque no bloco e confira início 08:30 e fim 10:15.
+4. EXCLUA o agendamento temporário ao terminar e confirme que a Doca 180 ficou livre.
+
+CONFIRA E MOSTRE - NÃO LEIA
+O deslocamento usa múltiplos de quinze minutos. Um destino ocupado deve ser rejeitado.
+
+ORIENTAÇÃO - NÃO LEIA
+Abra Dia 30 ANTES de tocar Novo + para evitar 29 toques no botão de dia. Doca, Caminhão, Slot inicial, ↓ Descarga e ↑ Retorno são seletores. Não altere Slot final.
+
+============================================================================
+PÁGINA 50 | INTEGRANTE 2 | CELULAR | TC-11.01
+Cadastrar e editar uma doca
+
+FALE EM VOZ ALTA
+TS-11, TC-11.01. Vou cadastrar uma doca, consultar seus dados e alterar sua capacidade.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Docas & Gates (180 Linhas) > Novo +
+
+DADOS - NÃO LEIA
+Número da doca: 181
+Código gerado: LINHA-181 - só conferir
+Setor: Setor 6 - Gates Margem Esquerda
+Perfil e capacidade operacional: Contêineres - 8 operações/h
+Mesmo campo, ao editar: Contêineres - 10 operações/h
+
+FAÇA NA TELA - NÃO LEIA
+1. Cadastre e salve. Busque 181 e mostre o registro.
+2. Edite a capacidade para 10 operações/h, salve e confira.
+3. Exclua SOMENTE a Doca 181 ao terminar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Criação, consulta e edição funcionam. A exclusão da doca temporária restaura as 180 originais.
+
+============================================================================
+PÁGINA 51 | INTEGRANTE 2 | CELULAR | TC-11.02
+Consultar setores e Ecopátio
+
+FALE EM VOZ ALTA
+TS-11, TC-11.02. Vou apresentar os setores logísticos e o Ecopátio regulador.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Setores Portuários & Pátio
+
+DADOS - NÃO LEIA
+Registro a localizar: ECO-01 - Ecopátio Regulador Cubatão / Imigrantes
+Referência: SP-160 Km 64
+Antecedência de liberação: 45 minutos
+
+FAÇA NA TELA - NÃO LEIA
+1. Mostre os seis setores operacionais.
+2. Role até o Ecopátio e mostre acesso, capacidade e liberação.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Informações dos setores e regra de liberação do Ecopátio.
+
+============================================================================
+PÁGINA 52 | INTEGRANTE 2 | CELULAR | TC-11.03
+Cadastrar caminhão e testar placa inválida
+
+FALE EM VOZ ALTA
+TS-11, TC-11.03. Vou cadastrar uma placa válida e depois testar uma entrada inválida.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Caminhões & Frotas > Novo +
+
+DADOS - NÃO LEIA
+Placa: MRA-4D26
+Número da frota: 999
+Transportadora: Roteiro UniRV
+Configuração: Carreta LS (41.5 t)
+Padrão ↓ (selecionar): Contêiner Dry 40' (Café) - RDC-06
+Padrão ↑ (selecionar): Sem retorno / vazio
+
+FAÇA NA TELA - NÃO LEIA
+1. Cadastre MRA-4D26 com os dados da tabela e salve.
+2. Abra OUTRO cadastro. Informe placa 12345, frota 998 e transportadora Roteiro UniRV.
+3. Mostre a mensagem de placa inválida e Salvar bloqueado. Cancele esse segundo formulário.
+
+CONFIRA E MOSTRE - NÃO LEIA
+MRA-4D26 é aceita e 12345 é rejeitada pela RN019.
+
+============================================================================
+PÁGINA 53 | INTEGRANTE 2 | CELULAR | PREPARAÇÃO PARA TC-12.02
+Preparar o segundo caminhão
+
+ORIENTAÇÃO - NÃO LEIA
+PREPARAÇÃO - SEM FALA. Execute entre os casos. Pode retirar somente este trecho extra da edição, preservando os casos obrigatórios.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Caminhões & Frotas > Novo +.
+
+DADOS - NÃO LEIA
+Placa: MRA-4D27
+Número da frota: 998
+Transportadora: Roteiro UniRV
+Configuração: Carreta LS (41.5 t)
+Padrão ↓ (selecionar): Contêiner Dry 40' (Café) - RDC-06
+Padrão ↑ (selecionar): Sem retorno / vazio
+
+FAÇA NA TELA - NÃO LEIA
+1. Salve. Este caminhão será usado somente na tentativa de reservar um horário já ocupado.
+
+============================================================================
+PÁGINA 54 | INTEGRANTE 2 | CELULAR | TC-11.04
+Conferir os tempos das cargas rodoviárias
+
+FALE EM VOZ ALTA
+TS-11, TC-11.04. Vou mostrar os tempos operacionais do catálogo de cargas rodoviárias.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Cargas Rodoviárias
+
+DADOS - NÃO LEIA
+RDC-01 - Soja: 13 slots
+RDC-02 - Milho: 14 slots
+RDC-03 - Açúcar: 15 slots
+RDC-06 - Contêiner de descarga: 7 slots = 1h45
+RDC-07 - Contêiner de retorno: 8 slots = 2h
+RDC-09 - Líquidos: 17 slots = 4h15
+
+FAÇA NA TELA - NÃO LEIA
+1. Localize e mostre os itens indicados.
+2. Mostre também o equipamento associado à operação.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os tempos são apresentados em slots de quinze minutos.
+
+============================================================================
+PÁGINA 55 | INTEGRANTE 2 | CELULAR | TC-12.01
+Agendar o caminhão às 08:15
+
+FALE EM VOZ ALTA
+TS-12, TC-12.01. Vou criar um agendamento rodoviário e conferir sua inclusão na auditoria.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas) > Novo +
+
+DADOS - NÃO LEIA
+Doca: LINHA-180 (Doca 180)
+Dia do mês: 30 - botões + / -
+Caminhão: MRA-4D26 • Frota #999
+Slot inicial: SELECIONE 08:15 (slot 33)
+↓ Descarga (selecionar): RDC-06 - Contêiner Dry 40' (Café)
+↑ Retorno (selecionar): Sem retorno (vazio)
+Slot final - só conferir: 10:00 (slot 40) - não ajuste manualmente
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha e confira o fim calculado em 10:00. Salve.
+2. Mostre o bloco na Doca 180, Dia 30.
+3. Abra Agendamentos e busque MRA-4D26.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Janela 08:15-10:00 no Gantt e na auditoria. O Ecopátio indica liberação às 07:30.
+
+ORIENTAÇÃO - NÃO LEIA
+Abra Dia 30 ANTES de tocar Novo + para evitar 29 toques no botão de dia. Doca, Caminhão, Slot inicial, ↓ Descarga e ↑ Retorno são seletores. Não altere Slot final.
+
+============================================================================
+PÁGINA 56 | INTEGRANTE 2 | CELULAR | TC-12.02
+Tentar reservar o mesmo horário para outro caminhão
+
+FALE EM VOZ ALTA
+TS-12, TC-12.02. Vou tentar reservar a mesma doca e o mesmo horário para outro caminhão.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: RODOVIA > Gantt Rodoviário (180 Docas) > Novo +
+
+DADOS - NÃO LEIA
+Doca: LINHA-180 (Doca 180)
+Dia do mês: 30 - botões + / -
+Caminhão: MRA-4D27 • Frota #998
+Slot inicial: SELECIONE 08:15 (slot 33)
+↓ Descarga (selecionar): RDC-06 - Contêiner Dry 40' (Café)
+↑ Retorno (selecionar): Sem retorno (vazio)
+Slot final - só conferir: 10:00 (slot 40) - não ajuste manualmente
+
+FAÇA NA TELA - NÃO LEIA
+1. Preencha a mesma janela e mostre o aviso de colisão.
+2. Com o modo API ativo, toque Salvar para mostrar a rejeição do servidor.
+3. Mantenha a mensagem visível; depois cancele. O agendamento original deve continuar.
+
+CONFIRA E MOSTRE - NÃO LEIA
+RN017 na interface; a requisição é rejeitada com HTTP 409, que será mostrado no próximo trecho.
+
+ORIENTAÇÃO - NÃO LEIA
+Abra Dia 30 ANTES de tocar Novo + para evitar 29 toques no botão de dia. Doca, Caminhão, Slot inicial, ↓ Descarga e ↑ Retorno são seletores. Não altere Slot final.
+
+============================================================================
+PÁGINA 57 | INTEGRANTE 2 | COMPUTADOR | TC-12.03
+Mostrar os logs no computador
+
+FALE EM VOZ ALTA
+TS-12, TC-12.03. Vou mostrar os registros HTTP que comprovam a comunicação do aplicativo com o backend.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: COMPUTADOR > terminal na pasta LineupBackend
+
+DADOS - NÃO LEIA
+Pasta: /home/duda/Documentos/GitHub/gerenciarPorto/LineupBackend
+Comando: tail -n 160 logs/http_requests.log
+Métodos a mostrar: GET, POST, PUT, PATCH e DELETE
+Erros esperados a mostrar: Berço repetido: 400; colisão rodoviária: 409
+
+FAÇA NA TELA - NÃO LEIA
+1. Pare ou pause o trecho do celular e inicie a captura da janela do terminal do computador.
+2. Mostre blocos completos do log: horário, método, endereço, JSON e status.
+3. Localize operações dos três módulos. Para achar entradas anteriores, abra o arquivo em um editor de texto e pesquise POST, PUT, PATCH e DELETE.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Entradas reais da gravação, incluindo os cadastros, alterações, exclusões e erros esperados.
+
+============================================================================
+PÁGINA 58 | INTEGRANTE 2 | CELULAR | TC-12.04
+Reabrir o aplicativo e conferir os dados
+
+FALE EM VOZ ALTA
+TS-12, TC-12.04. Vou encerrar o aplicativo e abrir novamente para comprovar a persistência.
+
+FAÇA NA TELA - NÃO LEIA
+1. ABRA: CELULAR > aplicativo e configurações do Android
+
+DADOS - NÃO LEIA
+Atracação: MV Roteiro Santos / SV-98 / dias 2.0-4.0 / 72000 t
+Locomotiva: LOC-9999
+Vagão: HPT-9999-002
+Chegada: ARR-107 / 05/11/2026 / 00:00-04:00
+Caminhão: MRA-4D26 / Doca 180 / Dia 30 / 08:15-10:00
+
+FAÇA NA TELA - NÃO LEIA
+1. Volte à gravação de tela do celular. Feche o app e remova-o dos recentes.
+2. Para garantir o encerramento do processo, use Forçar parada nas configurações do Android; depois abra o app novamente.
+3. Mantenha a API ativa, atualize e consulte os registros da tabela.
+
+CONFIRA E MOSTRE - NÃO LEIA
+Os dados criados continuam disponíveis depois de reabrir o aplicativo.
+
+============================================================================
+PÁGINA 59 | INTEGRANTE 2 | COMPUTADOR | TC-12.04 - CONTINUAÇÃO
+Continuar TC-12.04 no banco
+
+FALE EM VOZ ALTA
+Continuando o caso TC-12.04, vou consultar os registros diretamente no PostgreSQL.
+
+FAÇA NA TELA - NÃO LEIA
+1. Inicie a captura da janela do terminal no computador.
+2. Abra o terminal na pasta do projeto e execute o comando 1. Quando aparecer lineup_gravacao=>, execute o comando 2. As consultas são somente de leitura.
+
+DADOS - NÃO LEIA
+Pasta: /home/duda/Documentos/GitHub/gerenciarPorto
+1 - Entrar no banco: psql -h localhost -p 5545 -U duda -d lineup_gravacao
+2 - Exibir as consultas: \i arquivosApresentacao/Conferir_Gravacao.sql
+
+CONFIRA E MOSTRE - NÃO LEIA
+Mostre MV Roteiro Santos, LOC-9999, HPT-9999-002, a alocação de HPT-9900-010, ARR-103/ARR-107 e MRA-4D26. No agendamento da Doca 180, início 2817 e fim 2824 correspondem ao Dia 30, 08:15-10:00.
+
+FALE APÓS CONFERIR O RESULTADO
+As consultas ao banco confirmam os registros exibidos pelo aplicativo. A comunicação com o backend e a persistência foram demonstradas.
+
+ORIENTAÇÃO - NÃO LEIA
+Não digite SQL de alteração ou exclusão para esta prova. O arquivo indicado contém somente consultas de leitura.
+
+============================================================================
+PÁGINA 60 | INTEGRANTE 2 | CELULAR OU COMPUTADOR
+FIM DO INTEGRANTE 2
+
+FALE EM VOZ ALTA
+Concluí as suítes TS-07 a TS-12, com vinte e três casos. A apresentação demonstrou os módulos do aplicativo, as validações, a comunicação REST e a persistência no PostgreSQL.
+
+FAÇA NA TELA - NÃO LEIA
+1. Encerre a gravação. Una os trechos do celular e do computador na ordem deste roteiro.
+2. Confira se todos os 46 códigos de caso foram identificados antes da execução.
+3. Marque o resultado real e o tempo de cada caso no checklist.
+4. Confira o áudio, a nitidez e o acesso ao vídeo antes de entregar ao professor.
+
+ORIENTAÇÃO - NÃO LEIA
+Só declare que todos os casos passaram depois de executar e observar cada resultado. Se algum caso falhar, resolva o problema e grave a execução correta, sem substituir o teste por uma fala de aprovação.
