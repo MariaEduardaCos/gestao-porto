@@ -21,3 +21,7 @@ Uma instalação nova começa em modo local. No menu Config, desligue Modo Dados
 As falhas de leitura podem ativar dados de contingência; confira o indicador da API. Escritas em modo conectado precisam da confirmação do servidor. Após timeout de exclusão do catálogo de navios, o app consulta a API para confirmar o resultado e orienta atualizar se continuar incerto.
 
 O roteiro de gravação, os 46 casos e a divisão em dois integrantes estão em `../arquivosApresentacao`. A validação visual deve ser feita no Android.
+
+## Observações de rede
+
+Caso o teste de conexão falhe, verifique se o computador e o dispositivo Android estão na mesma rede local e se o firewall do sistema operacional permite tráfego de entrada na porta `8080`.
