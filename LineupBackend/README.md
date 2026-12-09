@@ -13,3 +13,7 @@ Os logs ficam em `logs/http_requests.log`. Cada chamada tem `X-Request-Id`; `MET
 A edição de docas usa resposta DTO dentro da transação para evitar serialização de coleção LAZY fora da sessão. Excluir um navio do catálogo usa DELETE atômico; excluir um berço remove suas atracações por cascata ORM e preserva o cadastro do navio.
 
 O comando de testes H2 isolado e a consulta da persistência pelo PostgreSQL estão no README principal. Não aponte testes de escrita para o banco usado na gravação.
+
+## Verificação rápida
+
+Após iniciar a aplicação, valide a disponibilidade da API consultando `GET /api/highway/summary` na porta configurada (`8080` por padrão) e confirme a criação do arquivo `logs/http_requests.log`.
