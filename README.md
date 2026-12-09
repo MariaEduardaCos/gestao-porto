@@ -78,7 +78,7 @@ O arquivo `application.properties` tem uma configuração antiga em **5433**. As
 http://localhost:8080/api/highway/summary
 ```
 
-Deve aparecer JSON com `totalLines: 180` em um banco novo. Só prossiga para o celular depois que esse endereço responder.
+Deve aparecer JSON com `totalLines: 180` em um banco novo. Só prossiga para o celular depois que esse endereço responder. Caso a porta `8080` já esteja ocupada por outro serviço local, ajuste `SERVER_PORT` antes de iniciar o Maven.
 
 Para parar o backend, pressione **Ctrl+C** nesse terminal. Para iniciar novamente, configure as mesmas variáveis e execute `mvn spring-boot:run` na pasta `LineupBackend`. Os dados ficam no PostgreSQL e permanecem após parar a API ou fechar o aplicativo. O serviço do PostgreSQL também precisa estar ativo na próxima execução.
 
