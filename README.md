@@ -1,7 +1,5 @@
 # Gêmeo Digital do Porto de Santos
 
-[![CI](https://github.com/MariaEduardaCos/gestao-porto/actions/workflows/ci.yml/badge.svg)](https://github.com/MariaEduardaCos/gestao-porto/actions/workflows/ci.yml)
-
 Aplicativo Android integrado a uma API REST para representar e gerenciar operações de **porto, ferrovia e rodovia** em um único ambiente. O projeto foi desenvolvido em grupo como trabalho acadêmico e combina uma interface móvel em Kotlin com um backend Java/Spring Boot e persistência em PostgreSQL.
 
 > **Contexto:** projeto acadêmico em grupo. Este repositório reúne o aplicativo, o backend, dados iniciais de demonstração, APK e materiais de apresentação/testes do grupo.
@@ -52,7 +50,7 @@ O aplicativo segue uma organização orientada a telas e estado com Jetpack Comp
 | Backend | Java 25, Spring Boot, Spring Web MVC, Spring Data JPA, Hibernate e Bean Validation |
 | Banco de dados | PostgreSQL; H2 para testes isolados do backend |
 | Testes | JUnit, testes de domínio Android, testes de contrato/integração e roteiro de 46 casos de validação |
-| Infraestrutura | Maven, Gradle, Docker Compose e GitHub Actions |
+| Infraestrutura | Maven, Gradle e Docker Compose |
 
 ## Estrutura do repositório
 
@@ -75,7 +73,7 @@ O projeto possui testes automatizados nas duas camadas:
 - **Integração Android/backend:** testes adicionais podem ser ativados apontando para um ambiente descartável.
 - **Validação funcional:** roteiro com 46 casos em [`arquivosApresentacao/`](arquivosApresentacao/).
 
-O workflow de CI executa os testes do backend, os testes unitários Android e a compilação do APK de debug a cada push na `main` e em pull requests.
+Os testes do backend e os testes unitários Android podem ser executados localmente pelos comandos do guia detalhado.
 
 ## Como executar
 
